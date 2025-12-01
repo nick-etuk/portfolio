@@ -11,7 +11,7 @@ from portfolio.utils.lib import (
 from portfolio.utils.init import info, log
 
 
-def get_manual_balance(account_id, run_id, timestamp):
+def get_manual_balance(account_id: str, run_id: int, timestamp: str) -> None:
     product_sql = """
     select p.product_id, p.descr as product, act.amount,
     ac.descr as account, ac.address

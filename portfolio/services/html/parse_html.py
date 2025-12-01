@@ -1,5 +1,4 @@
 import os
-import inspect
 from portfolio.utils.init import init, log, info, warn, error
 import sys
 import sqlite3 as sl
@@ -9,7 +8,7 @@ from portfolio.utils.lib import named_tuple_factory
 from portfolio.services.html.parse_queue_row import parse_queue_row
 
 
-def parse_html(run_mode: str, run_id: int = 0, reload_account: int = None):
+def parse_html(run_mode: str, run_id: int = 0, reload_account: str = ''):
     sql = """
         select q.queue_id, q.run_id, q.timestamp, q.account_id, ac.descr as account, q.filename 
         from html_parse_queue q, account ac

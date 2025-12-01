@@ -9,6 +9,7 @@ Run it every day to keep a history of how your assets are growing or shrinking.
 # Installation
 
 # Windows Installation
+
 ## Install pyenv
 
 cd f:\app
@@ -32,3 +33,14 @@ python -m venv .venv
 pip install -r portfolio\requirements.txt
 
 pip install -e .
+
+# Command line arguments
+
+**normal or no args:** Fetch html, call APIs, generate next run_id.
+**fetch:** Sames as `normal`.
+**retry:** Try again to parse failed runs. Does not fetch html.
+**reload:** Parse the last run_id. Does not fetch html.
+**reload <run_id>:** Parse the given run_id. Does not fetch html.
+**dry_run:** No fetching of html, no APIs calls. Run_id = 0
+**report:** Generate reports only. No fetching of html, no APIs calls.
+**help:** Show usage information.

@@ -24,24 +24,23 @@ from portfolio.utils.config import webdriver
 from portfolio.utils.next_run_id import get_timestamp, next_run_id
 
 from portfolio.interactive.manual_balances.manual_balances import get_manual_balances
-from portfolio.utils.show_usage import show_usage
 
 
-def fetch_html(run_mode, run_id, reload_account=""):
+def fetch_html(run_mode: str, run_id: int, reload_account: str=""):
     queue_html_accounts(run_id, run_mode)
     if webdriver == "cypress":
         fetch_html_cypress(run_id, run_mode)
         parse_html(run_mode, run_id, reload_account)
 
 
-def fetch_data(run_mode, run_id, timestamp, reload_account=""):
+def fetch_data(run_mode: str, run_id: int, timestamp: str, reload_account: str = ""):
     log(f"Run mode {run_mode}, run_id {run_id}")
-    if run_mode == "normal":
+    if run_mode in ['normal', 'fetch']:
         get_manual_balances(run_id, timestamp)
         fetch_api(run_mode=run_mode, run_id=run_id, timestamp=timestamp)
         moralis_wallet_token_values(run_mode=run_mode, run_id=run_id, timestamp=timestamp)
         check_moralis_for_new_protocols()
-        fetch_html()
+        fetch_html(run_id=run_id, run_mode=run_mode, reload_account=reload_account  )
 
     instrument_status_changes = update_instrument_status(run_mode, run_id)
     changes = report_changes(run_id)

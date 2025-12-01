@@ -6,11 +6,11 @@ from portfolio.utils.init import error, init, log, warn
 from portfolio.utils.next_run_id import get_timestamp, next_run_id
 from portfolio.utils.show_usage import show_usage
 
+
 if __name__ == "__main__":
+    run_mode = "normal"
     args_len = len(sys.argv)
-    if args_len == 1:
-        run_mode = "normal"
-    elif args_len > 1:
+    if args_len > 1:
         args_list = ["normal", "retry", "reload", "dry_run", "fetch", "report"]
         if sys.argv[1] not in args_list:
             print(f"Invalid argument: {sys.argv[1]}")
@@ -21,7 +21,7 @@ if __name__ == "__main__":
 
     run_id, timestamp = next_run_id(run_mode)
     if args_len >= 3:
-        run_id = sys.argv[2]
+        run_id = int(sys.argv[2])
         timestamp = get_timestamp(run_id)
 
     reload_account = ""

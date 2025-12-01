@@ -5,9 +5,9 @@ from portfolio.utils.init import log, warn
 from portfolio.utils.lib import named_tuple_factory
 
 
-def next_run_id(run_mode):
+def next_run_id(run_mode: str) -> tuple[int, str]:
     if run_mode == "dry_run":
-        return 0, None
+        return 0, ''
 
     sql = """
     select run_id, timestamp from actual_total
@@ -27,7 +27,7 @@ def next_run_id(run_mode):
     return run_id, timestamp
 
 
-def get_timestamp(run_id):
+def get_timestamp(run_id: int) -> str:
     sql = """
     select min(timestamp) as timestamp 
     from actual_total
@@ -40,6 +40,6 @@ def get_timestamp(run_id):
 
     if not row:
         warn(f"No timestamp found for {run_id}")
-        return None
+        return ''
 
     return row.timestamp

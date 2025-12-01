@@ -61,7 +61,7 @@ def to_datetime(obj):
     return result
 
 
-def named_tuple_factory(cursor, row):
+def named_tuple_factory(cursor, row) -> namedtuple:
     fields = [col[0] for col in cursor.description]
     result_fn = namedtuple("Row", fields)
     return result_fn(*row)

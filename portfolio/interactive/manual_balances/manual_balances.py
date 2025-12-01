@@ -9,7 +9,7 @@ from portfolio.utils.init import info, init, log
 from icecream import ic
 
 
-def get_manual_balances(run_id, timestamp):
+def get_manual_balances(run_id: int, timestamp: str) -> None:
     input("Check Defi Lama. Press Enter to continue...")
     
     if not timestamp:
