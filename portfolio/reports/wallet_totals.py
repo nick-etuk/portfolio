@@ -2,7 +2,7 @@ from portfolio.calc.changes.change_over_time import get_change_overtime
 from portfolio.utils.lib import named_tuple_factory
 import sqlite3 as sl
 from portfolio.utils.config import db
-from icecream import ic
+# from icecream import ic
 
 
 def get_wallet_totals():
@@ -45,10 +45,10 @@ def get_wallet_totals():
                 "product": row.product,
                 "chain": row.chain,
                 "amount": row.amount,
-                "change": changes.last_run,
-                "weekly": changes.weekly,
-                "monthly": changes.monthly,
-                "alltime": changes.alltime,
+                "change": changes['last_run'],
+                "weekly": changes['weekly'],
+                "monthly": changes['monthly'],
+                "alltime": changes['alltime'],
             }
         )
     return results

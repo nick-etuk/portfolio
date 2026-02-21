@@ -1,9 +1,9 @@
 from collections import namedtuple
 from types import SimpleNamespace
+from typing import Any
 from dateutil.parser import parse
 import sqlite3 as sl
 from portfolio.utils.config import db
-from portfolio.utils.dict_to_object import AttrDict
 
 
 def max_queue_id():
@@ -52,7 +52,7 @@ def get_last_run_id():
 
 
 def to_datetime(obj):
-    if type(obj).__name__ == "str":
+    if isinstance(obj, str):
         result = parse(obj)
     else:
         result = obj
@@ -60,14 +60,13 @@ def to_datetime(obj):
     # log(f"to_datetime {type(obj)} {obj} = {type(result)} {result}")
     return result
 
-
-def named_tuple_factory(cursor, row) -> namedtuple:
+def named_tuple_factory(cursor: sl.Cursor, row: sl.Row) -> Any:
     fields = [col[0] for col in cursor.description]
     result_fn = namedtuple("Row", fields)
     return result_fn(*row)
 
 
-def simple_namespace_factory(cursor, row):
+def simple_namespace_factory(cursor: sl.Cursor, row: sl.Row) -> Any:
     my_dict = {}
     index = 0
     for col in cursor.description:
@@ -93,15 +92,15 @@ def build_insert_statement(table_name, json_rows):
     values_str = ""
 
     # enumerate over the records' values
-    for i, record in enumerate(values):
+    for _, record in enumerate(values):
         # declare empty list for values
         val_list = []
 
         # append each value to a new list of values
-        for v, val in enumerate(record):
-            if type(val) == str:
+        for _, val in enumerate(record):
+            if isinstance(val, str):
                 val = f"'{val}'"
-            if val == None:
+            if val is None:
                 val = "null"
             val_list += [str(val)]
 

@@ -4,7 +4,6 @@ from portfolio.services.api.moralis.wallet_chains import get_wallet_chains
 from portfolio.utils.config import db
 from portfolio.utils.init import warn
 from portfolio.utils.lib import named_tuple_factory
-from icecream import ic
 
 
 moralis_chain = {

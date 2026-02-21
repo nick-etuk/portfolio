@@ -1,7 +1,6 @@
-import inspect
 from portfolio.calc.instrument_status.status_sql import insert_status_rows
-from icecream import ic
-from portfolio.utils.init import info
+# from icecream import ic
+# from portfolio.utils.init import info
 
 
 def retrospecive_close(run_mode: str, run_id: int):

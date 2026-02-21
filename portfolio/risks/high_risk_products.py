@@ -1,11 +1,9 @@
-import inspect
 from portfolio.utils.lib import named_tuple_factory
 import sqlite3 as sl
 from portfolio.utils.config import db
-from icecream import ic
 
 
-def high_risk_products(combined_total: float):
+def high_risk_products():
     """
     No more 850 in one high risk product.
     """

@@ -1,7 +1,7 @@
 {
   "name": "js",
   "version": "1.0.0",
-  "description": "JavaScript version of the porfolio tracker",
+  "description": "JavaScript version of the portfolio tracker",
   "main": "index.js",
   "directories": {
     "doc": "doc"
@@ -12,6 +12,6 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "cypress": "13.2.0"
+    "cypress": "15.7.1"
   }
 }

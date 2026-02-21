@@ -1,8 +1,9 @@
 from datetime import datetime
 from dateutil.parser import parse
 import sqlite3 as sl
+from portfolio.calc.changes.change_classes import ChangeOverTime
 from portfolio.calc.changes.change_over_time import get_change_overtime
-from portfolio.calc.changes.days_ago import days_ago
+from portfolio.calc.changes.days_ago import get_timespan_descr
 from portfolio.utils.config import db
 from portfolio.utils.lib import named_tuple_factory
 
@@ -50,7 +51,7 @@ def get_total_products(run_id, timestamp, account_id, account, totals_mode):
         # if product.product_id in debts:
         #     amount -= debts[product.product_id]
 
-        changeOverTime = get_change_overtime(
+        changeOverTime: ChangeOverTime = get_change_overtime(
             run_id=run_id,
             account_id=account_id,
             product_id=row.product_id,
@@ -60,7 +61,7 @@ def get_total_products(run_id, timestamp, account_id, account, totals_mode):
 
         prev_timestamp = parse(row.timestamp)
         if (datetime.now() - prev_timestamp).days > 2:
-            last_updated_str = days_ago(datetime.now(), prev_timestamp)
+            last_updated_str = get_timespan_descr(datetime.now(), prev_timestamp)
         else:
             last_updated_str = ""
 
@@ -71,11 +72,11 @@ def get_total_products(run_id, timestamp, account_id, account, totals_mode):
                 "risk": row.risk_level_descr,
                 "chain": row.chain,
                 "last_updated": last_updated_str,
-                "change": changeOverTime.last_run,
-                "week": changeOverTime.weekly,
-                "month": changeOverTime.monthly,
-                "alltime": changeOverTime.alltime,
-                "alltime_apr": changeOverTime.alltime_apr,
+                "change": changeOverTime['last_run'],
+                "week": changeOverTime['weekly'],
+                "month": changeOverTime['monthly'],
+                "alltime": changeOverTime['alltime'],
+                "alltime_apr": changeOverTime['alltime_apr'],
             })
 
         account_total += amount

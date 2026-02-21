@@ -1,13 +1,10 @@
-import glob
 import os
 from datetime import datetime
-from portfolio.services.api.moralis.load_last_response import load_last_response
 from portfolio.utils.config import moralis_api_key, log_dir
-from portfolio.utils.init import init, log, info
-from icecream import ic
+from portfolio.utils.init import init
 
 from requests import Session
-from requests.exceptions import ConnectionError, Timeout, TooManyRedirects
+from requests.exceptions import Timeout, TooManyRedirects
 import json
 
 

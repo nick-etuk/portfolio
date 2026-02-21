@@ -1,6 +1,5 @@
 import os
-from portfolio.utils.init import init, log, info, warn, error
-import sys
+from portfolio.utils.init import init, info
 import sqlite3 as sl
 from portfolio.utils.config import db, output_dir, webdriver, cypress_data_dir
 
@@ -84,10 +83,10 @@ def parse_html(run_mode: str, run_id: int = 0, reload_account: str = ''):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 1:
-        run_mode = "normal"
-    else:
-        run_mode = sys.argv[1]
+    # if len(sys.argv) == 1:
+    #     run_mode = "normal"
+    # else:
+    #     run_mode = sys.argv[1]
     init(422)
     # parse_html(run_mode)
-    parse_html("reload", 422, 8)
+    parse_html("reload", 473)

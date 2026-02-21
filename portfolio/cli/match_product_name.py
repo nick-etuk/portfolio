@@ -1,10 +1,10 @@
-import sqlite3 as sl
+from typing import Any
 from portfolio.cli.match_check import match_check
 from portfolio.cli.match_full import match_full
 from portfolio.cli.match_partial import match_partial
 from portfolio.utils.init import info
 
-def match_product_name(input: list[str]) -> str:
+def match_product_name(product_name: list[str]) -> dict[str, Any] | None:
     '''
     Search for a product in a permissive way.
     Only one product must match.
@@ -14,11 +14,11 @@ def match_product_name(input: list[str]) -> str:
     For example, if the input is ['bit', 'usd'], it will match 'Bitcoin USD'.
     '''
 
-    matches = match_full(input)
+    matches = match_full(product_name)
     if match_check(matches, 'Full match'):
         return matches[0]
     
     info("No exact match found, trying partial matches")
-    matches = match_partial(input)
+    matches = match_partial(product_name)
     if match_check(matches, 'Partial match'):
         return matches[0]

@@ -1,12 +1,11 @@
 import sqlite3 as sl
-from portfolio.calc.debts_by_product import net_amount
 from portfolio.utils.config import db
-from portfolio.utils.dict_to_object import AttrDict
 from portfolio.utils.init import warn
 from portfolio.utils.lib import named_tuple_factory
+from portfolio.utils.models.actual_total import ActualTotal
 
 
-def first_entry(account_id: int, product_id: int):
+def first_entry(account_id: int, product_id: int)-> ActualTotal | None:
     sql = """
     select seq, run_id, timestamp, amount
     from actual_total act
@@ -27,11 +26,9 @@ def first_entry(account_id: int, product_id: int):
         warn(f"No first record for {account_id} {product_id}")
         return None
 
-    return AttrDict(
-        {
-            "seq": row.seq,
-            "run_id": row.run_id,
-            "timestamp": row.timestamp,
-            "amount": row.amount,
-        }
+    return ActualTotal(
+        seq=row.seq,
+        run_id=row.run_id,
+        timestamp=row.timestamp,
+        amount=row.amount,
     )

@@ -1,11 +1,10 @@
-from portfolio.calc.previous.previous_by_seq import previous_by_seq
-from portfolio.calc.previous.previous_by_timestamp import get_prevous_by_timestamp
-from portfolio.utils.lib import named_tuple_factory
 import sqlite3 as sl
-from portfolio.utils.config import db
-from icecream import ic
-from portfolio.utils.init import init
 from dateutil.parser import parse
+from portfolio.calc.previous.previous_by_seq import previous_by_seq
+# from portfolio.calc.previous.previous_by_timestamp import get_prevous_by_timestamp
+from portfolio.utils.lib import named_tuple_factory
+from portfolio.utils.config import db
+from portfolio.utils.init import init
 
 
 def get_account_product():
@@ -61,18 +60,16 @@ def get_account_product():
             if previous:
                 current_timestamp = previous.timestamp
 
-    """
-    accounts_result = {}
-    for account in rows:
-        products_result = {}
-        result = get_products(account.run_id, account.account_id)
-        if result:
-            products_result[account.account] = result
+    # accounts_result = {}
+    # for account in rows:
+    #     products_result = {}
+    #     result = get_products(account.run_id, account.account_id)
+    #     if result:
+    #         products_result[account.account] = result
 
-    accounts_result = {run_id: products_result}
+    # accounts_result = {run_id: products_result}
 
-    return accounts_result
-    """
+    # return accounts_result
 
 
 def interest_rate_history():

@@ -1,7 +1,6 @@
-from portfolio.utils.lib import named_tuple_factory
 import sqlite3 as sl
+from portfolio.utils.lib import named_tuple_factory
 from portfolio.utils.config import db
-from icecream import ic
 
 
 def get_details(product_id: int):
@@ -50,7 +49,7 @@ def get_details(product_id: int):
     return details, total
 
 
-def medium_risk_products(combined_total: float):
+def medium_risk_products():
     """
     No more than 10% in any one product, regardless of risk
     """
@@ -120,26 +119,20 @@ def medium_risk_products(combined_total: float):
 
     return instances
 
-    """
-    with sl.connect(db) as conn:
-        df = pd.read_sql_query(sql, conn)
+    # with sl.connect(db) as conn:
+    #     df = pd.read_sql_query(sql, conn)
 
-    print(df)
-    df_original = df[['product', 'amount']].groupby('product').sum()
+    # print(df)
+    # df_original = df[['product', 'amount']].groupby('product').sum()
 
-    print(f"More than 10% of total value, {limit}, in one product")
-    df = df_original[(df_original.amount > limit)]
-    print(df)
+    # print(f"More than 10% of total value, {limit}, in one product")
+    # df = df_original[(df_original.amount > limit)]
+    # print(df)
 
-    total_cash, solomon_cash, personal_cash, details, table = get_totals(
-        "cash")
-    if total_cash > 0:
-        print(f"Room left to invest {total_cash} in these products:")
-        under_subscribed = df_original[(df_original.amount < limit)]
-        df = under_subscribed.apply(lambda x: limit - x)
-        print(df)
-    """
-
-
-if __name__ == "__main__":
-    print(medium_risk_products(0000))
+    # total_cash, solomon_cash, personal_cash, details, table = get_totals(
+    #     "cash")
+    # if total_cash > 0:
+    #     print(f"Room left to invest {total_cash} in these products:")
+    #     under_subscribed = df_original[(df_original.amount < limit)]
+    #     df = under_subscribed.apply(lambda x: limit - x)
+    #     print(df)

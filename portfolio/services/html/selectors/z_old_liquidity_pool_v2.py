@@ -4,7 +4,6 @@ from icecream import ic
 
 def liquidity_pool(columns, product, chain, project, html_label):
     print("=>liquidity_pool")
-    ic(product, chain, project, html_label)
     # non-standard selector
     project_label = chain + "_" + project
     marker = html.find("div", id=re.compile(project_label, re.IGNORECASE))
@@ -39,12 +38,6 @@ def liquidity_pool(columns, product, chain, project, html_label):
         if not parent:
             return ""
 
-        ic(parent)
-        # div1 = html.find_next(
-        #     "div", id=re.compile(project_label, re.IGNORECASE)
-        # )
-        # print("***** bp  1 *****")
-        # ic(div1)
         pool_components = html_label.split("+")
 
         for component in pool_components:

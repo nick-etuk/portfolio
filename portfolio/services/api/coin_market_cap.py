@@ -1,19 +1,22 @@
 import sqlite3 as sl
-from portfolio.utils.config import db, output_dir
+from typing import Any
+from portfolio.utils.config import db
 
 from portfolio.utils.lib import named_tuple_factory
 
-from datetime import datetime
+# from datetime import datetime
 from portfolio.utils.config import cmc_api_key
 from portfolio.utils.init import init, warn
-from icecream import ic
+# from icecream import ic
 
-from requests import Request, Session
-from requests.exceptions import ConnectionError, Timeout, TooManyRedirects
+from requests import Session
+from requests.exceptions import Timeout, TooManyRedirects
 import json
+from workstation1.lib.logging import log
 
 
-def call_cmc_api(symbols: str):
+
+def call_cmc_api(symbols: str) -> dict[Any, Any] | None:
     """
     url = 'https://sandbox-api.coinmarketcap.com/v1/cryptocurrency/listings/latest'
         parameters = {
@@ -36,12 +39,12 @@ def call_cmc_api(symbols: str):
         response = session.get(url + endpoint, params=parameters)
         return json.loads(response.text)
     except (ConnectionError, Timeout, TooManyRedirects) as e:
-        print(e)
+        log.error(str(e))
 
 
-def get_price(symbol: str):
+def get_price(symbol: str) -> float | None:
     response = call_cmc_api(symbol)
-    if "data" not in response:
+    if not response or "data" not in response:
         warn(f"=>api.get_price: No Coin Market Cap API data for {symbol}")
         return 0
     price_data = response["data"][symbol.upper()]
@@ -50,7 +53,7 @@ def get_price(symbol: str):
         price_str = price_data[0]["quote"]["USD"]["price"]
         price = float(price_str)
 
-    return price
+        return price
 
 
 def get_multiple_prices(symbols: str):
@@ -58,9 +61,9 @@ def get_multiple_prices(symbols: str):
     result = {}
     response = call_cmc_api(symbols)
     # ic(response)
-    if "data" not in response:
-        print(f"No Coin Market Cap API data for {symbols}")
-        print(response)
+    if not response or "data" not in response:
+        log.warn(f"No Coin Market Cap API data for {symbols}")
+        log.debug(json.dumps(response))
         return None
     for symbol in symbols.split(","):
         if symbol not in response["data"]:
@@ -109,12 +112,11 @@ def cmc_get_value(run_mode, account_id, product_id, product):
     return {
         "price": price,
         "units": units,
-        "value": price * float(units),
+        "value": price * float(units) if price else 0,
     }
 
 
 if __name__ == "__main__":
     init()
-    print(cmc_get_value(account_id=1, product_id="STG", product=""))
     # print(cmc_get_value(account_id=2, product_id='GHNY', product=''))
     # print(cmc_get_value(account_id=6, product_id='FTT', product=''))

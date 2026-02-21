@@ -1,5 +1,5 @@
 from datetime import datetime
-from icecream import ic
+# from icecream import ic
 
 def plural(number: float, label: str) -> str:
     # number_str = "{:.0f}".format(number).strip("0").strip(".")
@@ -8,7 +8,7 @@ def plural(number: float, label: str) -> str:
         return f"{number_str} {label}"
     return f"{number_str} {label}s"
 
-def days_ago(new_timestamp: datetime, old_timestamp: datetime):
+def get_timespan_descr(new_timestamp: datetime, old_timestamp: datetime):
     delta = new_timestamp - old_timestamp
     seconds = delta.total_seconds()
     days = seconds / 60 / 60 / 24

@@ -5,9 +5,11 @@ from portfolio.utils.config import db
 from portfolio.utils.lib import named_tuple_factory
 from portfolio.calc.changes.days_ago import plural
 from portfolio.calc.instrument_status.insert_actual_total import insert_actual_total
-from tabulate import tabulate
-from portfolio.utils.init import info, log
-from icecream import ic
+# from tabulate import tabulate
+from portfolio.utils.init import info
+# from icecream import ic
+
+from portfolio.utils.models.actual_total import ActualTotal
 
 
 def base_select(
@@ -115,7 +117,7 @@ def insert_status_rows(sql: str, run_mode: str, run_id: int, status: str):
 
         if status == "CLOSED":
             current_act = current_actual(row.account_id, row.product_id)
-            insert_actual_total(
+            insert_actual_total(ActualTotal(
                 run_id=run_id,
                 timestamp=row.effdt,
                 account_id=row.account_id,
@@ -124,4 +126,4 @@ def insert_status_rows(sql: str, run_mode: str, run_id: int, status: str):
                 units=current_act.units,
                 price=current_act.price,
                 status="I",
-            )
+            ))

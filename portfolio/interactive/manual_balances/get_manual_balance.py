@@ -1,14 +1,15 @@
 from dateutil.parser import parse
 import sqlite3 as sl
 from portfolio.calc.changes.change_classes import Change
-from portfolio.calc.changes.change_str import change_str
+# from portfolio.calc.changes.change_str import change_str
 from portfolio.calc.instrument_status.insert_actual_total import insert_actual_total
 from portfolio.calc.previous.previous_by_run_id import previous_by_run_id
 from portfolio.utils.config import db
 from portfolio.utils.lib import (
     named_tuple_factory,
 )
-from portfolio.utils.init import info, log
+from portfolio.utils.init import info
+from portfolio.utils.models.actual_total import ActualTotal
 
 
 def get_manual_balance(account_id: str, run_id: int, timestamp: str) -> None:
@@ -41,13 +42,13 @@ def get_manual_balance(account_id: str, run_id: int, timestamp: str) -> None:
         if not amount:
             continue
 
-        insert_actual_total(
+        insert_actual_total(ActualTotal(
             run_id=run_id,
             timestamp=timestamp,
             account_id=account_id,
             product_id=row.product_id,
-            amount=amount,
-        )
+            amount=float(amount),
+        ))
 
         previous = previous_by_run_id(
             run_id=run_id,
@@ -63,10 +64,10 @@ def get_manual_balance(account_id: str, run_id: int, timestamp: str) -> None:
             #     previous_timestamp=previous.timestamp,
             # )
             change = Change(
-            old_value=previous.amount,
-            new_value=float(amount),
-            from_date=parse(previous.timestamp),
-            to_date=parse(timestamp),
-        )
+                old_value=previous.amount,
+                new_value=float(amount),
+                from_date=parse(previous.timestamp),
+                to_date=parse(timestamp),
+            )
+            info(f"Manual balance change: {round(change.change)} in {change.timespan}")
 
-        info(f"Manual balance change: {round(change.change)} in {change.timespan}")

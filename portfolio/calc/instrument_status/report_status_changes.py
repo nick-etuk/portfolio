@@ -1,7 +1,7 @@
 import sqlite3 as sl
 from portfolio.utils.config import db
 from portfolio.utils.lib import named_tuple_factory
-from icecream import ic
+# from icecream import ic
 
 
 def report_instrument_status_changes(run_id: int):

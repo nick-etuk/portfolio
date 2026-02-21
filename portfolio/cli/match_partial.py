@@ -1,9 +1,9 @@
 import sqlite3 as sl
+from typing import Any
 from portfolio.utils.config import db
-from portfolio.utils.init import info
 from portfolio.utils.lib import named_tuple_factory
 
-def match_partial(input_words: list[str]) -> str:
+def match_partial(input_words: list[str]) -> list[dict[str, Any]]:
     '''
     Find product that partially matches the input words.
     For example, if the input is ['bit', 'usd'], it will match 'Bitcoin USD'.

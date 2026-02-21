@@ -1,10 +1,8 @@
-import inspect
 from portfolio.calc.instrument_status.status_sql import insert_status_rows
-from icecream import ic
-from portfolio.utils.init import info
+# from icecream import ic
 
 
-def open(run_mode: str, run_id: int):
+def open_instrument(run_mode: str, run_id: int):
     sql = """
     select act.account_id, act.product_id, act.timestamp as effdt,
     ac.descr as account, prod.descr as product

@@ -2,7 +2,7 @@ from portfolio.calc.totals.get_totals import get_totals
 from portfolio.utils.init import init, log
 from portfolio.utils.lib import get_last_run_id
 from portfolio.utils.next_run_id import get_timestamp
-from icecream import ic
+# from icecream import ic
 
 
 def show_totals(run_id, timestamp, totals_mode):

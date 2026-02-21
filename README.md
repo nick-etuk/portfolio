@@ -36,11 +36,15 @@ pip install -e .
 
 # Command line arguments
 
-**normal or no args:** Fetch html, call APIs, generate next run_id.
-**fetch:** Sames as `normal`.
-**retry:** Try again to parse failed runs. Does not fetch html.
-**reload:** Parse the last run_id. Does not fetch html.
-**reload <run_id>:** Parse the given run_id. Does not fetch html.
-**dry_run:** No fetching of html, no APIs calls. Run_id = 0
-**report:** Generate reports only. No fetching of html, no APIs calls.
 **help:** Show usage information.
+**fetch:** Fetch html, call APIs, generate next run_id.
+**buy <product_name> <amount>:** Insert a buy trade for the given product and amount.
+**sell <product_name> <amount>:** Insert a sell trade for the given product and amount.
+
+## Fetch command options
+
+**retry <run_id> <account_name>:** Try again to parse failed runs. Does not fetch html.
+**reload <run_id> <account_name>:** Parse the last run_id. Does not fetch html.
+**reload <run_id> <account_name>:** Parse the given run_id. Does not fetch html.
+**dry_run <run_id> <account_name>:** No fetching of html, no APIs calls. Run_id = 0
+**report <run_id> <account_name>:** Generate reports only. No fetching of html, no APIs calls.

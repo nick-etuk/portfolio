@@ -1,10 +1,9 @@
-from portfolio.utils.lib import named_tuple_factory
 import sqlite3 as sl
+from portfolio.utils.lib import named_tuple_factory
 from portfolio.utils.config import db
-from icecream import ic
 
 
-def product_too_high_risk(combined_total: float):
+def product_too_high_risk():
     """
     Product too high risk for account.
     """

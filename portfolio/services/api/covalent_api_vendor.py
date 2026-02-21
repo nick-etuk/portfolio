@@ -3,30 +3,30 @@ Covelent now goldrush.
 Now costs $250 per month minimum.
 """
 
-from covalent import CovalentClient
+# from covalent import CovalentClient
 
 # from portfolio.utils.config import covalent_api_key
-from icecream import ic
 
 
 def covalent_api():
-    solomon_med = "0x3Cb83df6CF19831ca241159137b75C71D9087294"
-    solomon_high = "0xEc10A8061dAeBdA85386dBf16E9880706bC9f1b9"
-    covalent_api_key = "cqt_rQpwkM8v7yrp8BXCRWYq3rFBqBPP"
+    pass
+    # solomon_med = "0x3Cb83df6CF19831ca241159137b75C71D9087294"
+    # solomon_high = "0xEc10A8061dAeBdA85386dBf16E9880706bC9f1b9"
+    # covalent_api_key = "cqt_rQpwkM8v7yrp8BXCRWYq3rFBqBPP"
 
-    c = CovalentClient(covalent_api_key)
-    response = c.balance_service.get_token_balances_for_wallet_address(
-        # chain_name="eth-mainnet", wallet_address="demo.eth"
-        # chain_name="fantom-mainnet",
-        chain_name="eth-mainnet",
-        # wallet_address=solomon_med,
-        wallet_address="demo.eth",
-    )
-    # ic(response.data)
-    if not response.error:
-        print(response.data)
-    else:
-        print(response.error_message)
+    # c = CovalentClient(covalent_api_key)
+    # response = c.balance_service.get_token_balances_for_wallet_address(
+    #     # chain_name="eth-mainnet", wallet_address="demo.eth"
+    #     # chain_name="fantom-mainnet",
+    #     chain_name="eth-mainnet",
+    #     # wallet_address=solomon_med,
+    #     wallet_address="demo.eth",
+    # )
+    # # ic(response.data)
+    # if not response.error:
+    #     print(response.data)
+    # else:
+    #     print(response.error_message)
 
 
 if __name__ == "__main__":

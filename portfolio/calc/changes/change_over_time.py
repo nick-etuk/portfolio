@@ -1,16 +1,16 @@
 from dateutil.parser import parse
 import sqlite3 as sl
-from portfolio.cli.net_trades import net_trades
 from portfolio.utils.config import db
 from portfolio.utils.lib import named_tuple_factory
 from portfolio.calc.changes.change_classes import Change, ChangeOverTime
 from portfolio.calc.previous.first_entry import first_entry
 from portfolio.calc.previous.previous_by_days_elapsed import previous_by_days_elapsed
 from portfolio.calc.previous.previous_by_run_id import previous_by_run_id
-from portfolio.utils.init import init, warn
-from icecream import ic
+from portfolio.utils.init import init
+# from icecream import ic
 
-from portfolio.utils.lib import get_last_run_id
+# from portfolio.utils.lib import get_last_run_id
+from workstation1.lib.logging import log
 
 
 def get_change_overtime(run_id, account_id, product_id, amount, timestamp_str) -> ChangeOverTime:
@@ -41,11 +41,10 @@ def get_change_overtime(run_id, account_id, product_id, amount, timestamp_str) -
     if account_row:
         account = account_row.account
 
-
-    last_run_change_str = ""
-    weekly_change_str= ""
-    monthly_change_str = ""
-    alltime_change_str = ""
+    last_run_change = None
+    weekly_change = None
+    monthly_change = None
+    alltime_change = None
     timestamp = parse(timestamp_str)
 
     # net_amount = net_trades(as_of_date=timestamp_str, account_id=account_id, product_id=product_id)
@@ -55,13 +54,12 @@ def get_change_overtime(run_id, account_id, product_id, amount, timestamp_str) -
         run_id=run_id, account_id=account_id, product_id=product_id
     )
     if previous:
-        last_run = Change(
+        last_run_change = Change(
             old_value=previous.amount,
             new_value=amount,
             from_date=parse(previous.timestamp),
             to_date=timestamp,
         )
-        last_run_change_str = last_run.change_str
 
     previous = previous_by_days_elapsed(
         account_id=account_id, product_id=product_id, days=7
@@ -73,7 +71,6 @@ def get_change_overtime(run_id, account_id, product_id, amount, timestamp_str) -
             from_date=parse(previous.timestamp),
             to_date=timestamp,
         )
-        weekly_change_str = weekly_change.change_str
 
     previous = previous_by_days_elapsed(
         account_id=account_id, product_id=product_id, days=30
@@ -87,7 +84,6 @@ def get_change_overtime(run_id, account_id, product_id, amount, timestamp_str) -
             from_date=parse(previous.timestamp),
             to_date=timestamp,
         )
-        monthly_change_str = monthly_change.change_str
 
     previous = first_entry(account_id=account_id, product_id=product_id)
     if previous:
@@ -108,28 +104,27 @@ def get_change_overtime(run_id, account_id, product_id, amount, timestamp_str) -
         else:
             alltime_change_str = alltime_change.change_str
             if not alltime_change_str:
-                warn(f"First entry exists, but all time change is blank for {account} {product}")
-                ic(previous)
-                ic(amount, timestamp)
+                log.warn(f"First entry exists, but all time change is blank for {account} {product}")
+                log.info(f"Previous value: {previous}")
+                log.info(f"Amount: {amount}, Timestamp: {timestamp}")
         days = (timestamp - parse(previous.timestamp)).days
         if days > 30 and alltime_change.change > 0:
             apr = alltime_change.apr
             alltime_change_str += f"  {round(apr,1)}% apr over {alltime_change.timespan}"
 
-    return ChangeOverTime(
-        last_run=last_run_change_str,
-        weekly=weekly_change_str,
-        monthly=monthly_change_str,
-        alltime=alltime_change_str,
-        alltime_apr=alltime_change.apr,
-    )
+    return {
+        "last_run": last_run_change.change_str if last_run_change else "",
+        "weekly": weekly_change.change_str if weekly_change else "",
+        "monthly": monthly_change.change_str if monthly_change else "",
+        "alltime": alltime_change.change_str if alltime_change else "",
+        "alltime_apr": alltime_change.apr if alltime_change else 0.0,
+    }
 
 if __name__ == "__main__":
     # from datetime import datetime
     init(421)
-    run_id, timestamp = get_last_run_id()
-    account_id = 1
-    product_id = 1
-    amount = 100
-    changes = get_change_overtime(run_id=run_id, account_id=account_id, product_id=product_id, amount=amount, timestamp_str=timestamp)
-    ic(changes.alltime)
+    # run_id, timestamp = get_last_run_id()
+    # account_id = 1
+    # product_id = 1
+    # amount = 100
+    # changes = get_change_overtime(run_id=run_id, account_id=account_id, product_id=product_id, amount=amount, timestamp_str=timestamp)

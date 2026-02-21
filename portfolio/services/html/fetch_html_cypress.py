@@ -1,18 +1,13 @@
-from time import sleep
+import sqlite3 as sl
 import json
 import os
 import platform
 import subprocess
-from pathlib import Path
+from time import sleep
 
-import sqlite3 as sl
-import sys
-from icecream import ic
 from portfolio.utils.init import init
 from portfolio.utils.lib import named_tuple_factory
-
 from portfolio.utils.config import db, cypress_path, cypress_data_dir, current_host
-from portfolio.definitions import root_dir
 
 
 def npx_command():
@@ -20,7 +15,8 @@ def npx_command():
         return ["npx"]
          
     npx_path = {
-        "DESKTOP-2022": r"F:\app\nvm\v18.13.0\npx",
+        # "DESKTOP-2022": r"F:\app\nvm\v18.13.0\npx",
+        "DESKTOP-2022": "npx",
         "Thinkpad-Dan": r"C:\app\nvm\v18.20.4\npx.ps1",
     }
 
@@ -30,6 +26,7 @@ def npx_command():
 def fetch_html_cypress(run_id, run_mode):
     if run_mode == "normal":
         print("Fetching html with cypress...")
+        print(f"Running in {cypress_path}")
         try:
             subprocess.call(
                 npx_command() + [
