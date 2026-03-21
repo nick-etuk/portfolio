@@ -1,7 +1,7 @@
 from typing import Any, TypedDict
 from dateutil.parser import parse
 from portfolio.calc.changes.apr import calc_apr
-from portfolio.calc.changes.days_ago import get_timespan_descr
+from portfolio.calc.changes.days_ago import timespan_descr
 
 
 class Change:
@@ -10,7 +10,7 @@ class Change:
             from_date = parse(from_date)
         if isinstance(to_date, str):
             to_date = parse(to_date)
-        self.timespan = get_timespan_descr(new_timestamp=to_date, old_timestamp=from_date)
+        self.timespan = timespan_descr(new_timestamp=to_date, old_timestamp=from_date)
 
         self.change = new_value - old_value
         change_str = ""

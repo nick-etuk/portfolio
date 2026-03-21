@@ -1,10 +1,11 @@
 import sqlite3 as sl
+from typing import Optional
 from portfolio.utils.config import db
 from portfolio.utils.lib import named_tuple_factory
 from portfolio.utils.models.actual_total import ActualTotal
 
 
-def previous_by_days_elapsed(account_id: int, product_id: int, days: float)-> ActualTotal | None:
+def previous_by_days_elapsed(account_id: int, product_id: int, days: float)-> Optional[ActualTotal]:
     sql = """
     select seq, run_id, timestamp, amount
     from actual_total act

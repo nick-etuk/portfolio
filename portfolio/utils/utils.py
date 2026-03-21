@@ -1,8 +1,10 @@
+from typing import Optional
+
 from portfolio.utils.config import config
 import time
 import random
 from datetime import datetime
-from workstation1.lib.logging import log
+from pipeline1.lib.logging import log
 import re
 
 
@@ -28,7 +30,7 @@ def long_pause():
     time.sleep(pause_length)
 
 
-def first_number(number_string: str) -> str | None:
+def first_number(number_string: str) -> Optional[str]:
     result = None
     # numbers = re.findall(r"\d+", str)
     numbers = re.findall(r"\d+\.?\d*", number_string)

@@ -1,8 +1,8 @@
 # import socket
 from requests import get
 
-
-def ip_address_changed():
+# pylint: disable-next=unused-argument
+def ip_address_changed(combined_total: float):
     """
     Binance API will fail if current IP address
     not in whitelist.

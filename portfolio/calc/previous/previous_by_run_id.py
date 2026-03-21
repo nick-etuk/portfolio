@@ -1,5 +1,6 @@
 # import inspect
 import sqlite3 as sl
+from typing import Optional
 # from portfolio.calc.debts_by_product import net_amount
 # from portfolio.cli.net_trades import net_trades
 from portfolio.utils.config import db
@@ -9,7 +10,7 @@ from portfolio.utils.lib import named_tuple_factory
 from portfolio.utils.models.actual_total import ActualTotal
 
 
-def previous_by_run_id(run_id, account_id, product_id) -> ActualTotal | None:
+def previous_by_run_id(run_id, account_id, product_id) -> Optional[ActualTotal]:
     # print(f"{inspect.stack()[0][3]}: {run_id=}, {account_id=}, {product_id=}")
     prev_run_id_sql = """
     select max(run_id) as max_run_id from actual_total

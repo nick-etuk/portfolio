@@ -4,6 +4,7 @@ from typing import Any
 from portfolio.calc.instrument_status.insert_actual_total import insert_actual_total
 # from portfolio.services.api.moralis.wallet_chains import get_wallet_chains
 from portfolio.utils.config import db
+from portfolio.utils.enums import RunMode
 from portfolio.utils.lib import named_tuple_factory
 from portfolio.utils.models.actual_total import ActualTotal
 # from portfolio.utils.next_seq import get_next_seq
@@ -20,7 +21,7 @@ from portfolio.services.api.moralis.load_last_response import load_last_response
 
 from portfolio.services.api.moralis.add_cmc_prices import add_cmc_prices
 from portfolio.utils.init import init
-from workstation1.lib.logging import log
+from pipeline1.lib.logging import log
 
 
 def insert_product(symbol_name, chain):
@@ -72,6 +73,8 @@ def insert_transaction(run_id, timestamp, account_id, symbol: dict):
 
 
 def save_balances(run_mode, run_id, timestamp, account_id, account, symbols: dict):
+    if run_mode != RunMode.NORMAL:
+        return
     for symbol_name in symbols:
         symbol = symbols[symbol_name]
         if "value" not in symbol:
@@ -87,8 +90,7 @@ def save_balances(run_mode, run_id, timestamp, account_id, account, symbols: dic
         # log.info(
         #     f"Moralis API token: {account} \t {symbol_name} {symbol['chain']} \t {round(value)}"
         # )
-        if run_mode == "dry_run":
-            continue
+
         insert_product(symbol_name, symbol["chain"])
         insert_transaction(
             run_id=run_id, timestamp=timestamp, account_id=account_id, symbol=symbol

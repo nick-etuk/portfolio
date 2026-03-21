@@ -1,22 +1,18 @@
+import json
 import sqlite3 as sl
-from typing import Any
-from portfolio.utils.config import db
-
-from portfolio.utils.lib import named_tuple_factory
-
-# from datetime import datetime
-from portfolio.utils.config import cmc_api_key
-from portfolio.utils.init import init, warn
-# from icecream import ic
-
+from typing import Any, Optional
 from requests import Session
 from requests.exceptions import Timeout, TooManyRedirects
-import json
-from workstation1.lib.logging import log
+from portfolio.utils.config import db
+from portfolio.utils.lib import named_tuple_factory
+from portfolio.utils.config import cmc_api_key
+from portfolio.utils.init import init, warn
+
+from pipeline1.lib.logging import log
 
 
 
-def call_cmc_api(symbols: str) -> dict[Any, Any] | None:
+def call_cmc_api(symbols: str) -> Optional[dict[Any, Any]]:
     """
     url = 'https://sandbox-api.coinmarketcap.com/v1/cryptocurrency/listings/latest'
         parameters = {
@@ -42,11 +38,11 @@ def call_cmc_api(symbols: str) -> dict[Any, Any] | None:
         log.error(str(e))
 
 
-def get_price(symbol: str) -> float | None:
+def get_price(symbol: str) -> Optional[float]:
     response = call_cmc_api(symbol)
     if not response or "data" not in response:
         warn(f"=>api.get_price: No Coin Market Cap API data for {symbol}")
-        return 0
+        return None
     price_data = response["data"][symbol.upper()]
     # ic(price_data)
     if price_data:
@@ -56,7 +52,7 @@ def get_price(symbol: str) -> float | None:
         return price
 
 
-def get_multiple_prices(symbols: str):
+def get_multiple_prices(symbols: str) -> Optional[dict[str, float]]:
     # symbols is a comma separated list of symbols
     result = {}
     response = call_cmc_api(symbols)
@@ -78,8 +74,8 @@ def get_multiple_prices(symbols: str):
 
     return result
 
-
-def cmc_get_value(run_mode, account_id, product_id, product):
+# pylint: disable-next=unused-argument
+def cmc_get_value(run_mode: str, account_id: str, product_id: str, product_descr: str) -> Optional[dict[str, Any]]:
     price = get_price(product_id)
 
     sql = """

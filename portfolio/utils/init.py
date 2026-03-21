@@ -7,7 +7,7 @@ from datetime import datetime
 # import logging
 import sqlite3 as sl
 from portfolio.utils.lib import named_tuple_factory
-from workstation1.lib.logging import log as ws_log
+from pipeline1.lib.logging import log as ws_log
 
 
 class MyLogger:

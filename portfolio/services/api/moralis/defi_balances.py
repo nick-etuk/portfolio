@@ -1,6 +1,7 @@
 from typing import Any
 import sqlite3 as sl
 from portfolio.utils.config import db
+from portfolio.utils.enums import RunMode
 from portfolio.utils.lib import named_tuple_factory
 from portfolio.services.api.moralis.call_api import call_moralis_api, save_response
 from portfolio.services.api.moralis.load_last_response import load_last_response
@@ -18,8 +19,12 @@ def extract_balances(response: dict[Any, Any], account: str, chain: str):
         info(f"MORALIS API Defi: {account} \t {chain} \t {instrument} \t\t\t {round(balance_usd)}")
         return balance_usd
 
+# pylint: disable-next=unused-argument
+def moralis_defi_balance(run_mode: str, account_id: str, product_id: str, product_descr: str):
+    if run_mode != RunMode.NORMAL:
+        # todo: return amounts from last valid response, as shown below
+        return {"price": 0, "units": 0, "value": 0}
 
-def moralis_defi_balance(run_mode, account_id, product_id, product):
     sql = """
     select ac.address, ac.descr as account,
     p.chain,

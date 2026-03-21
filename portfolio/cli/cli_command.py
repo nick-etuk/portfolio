@@ -3,22 +3,33 @@ import sys
 import sqlite3 as sl
 from portfolio.cli.do_fetch import do_fetch
 from portfolio.utils.config import db
+from portfolio.utils.enums import RunMode
 from portfolio.utils.init import info
 from portfolio.utils.lib import named_tuple_factory
 from portfolio.cli.match_product_name import match_product_name
 # from portfolio.utils.models.actual_total import ActualTotal
-
+# from pipeline1.lib.logging import log
+from icecream import ic
 
 def cli_command():
+    # pylint: disable=too-many-branches, too-many-return-statements
+    if len(sys.argv) < 2:
+        do_fetch()
+        return
+    
     command = sys.argv[1].lower()
     args = sys.argv[2:]
-
-    if command not in ['fetch', "buy", "sell", "watch"]:
+    ic(sys.argv)
+    ic(args)
+    run_modes = [mode.value for mode in RunMode]
+    transaction_commands = ['buy', 'sell', 'watch']
+    all_commands = run_modes + transaction_commands
+    if command not in all_commands:
         info(f"Invalid command {command}")
         return
     
-    if command == 'fetch':
-        do_fetch(args)
+    if command in run_modes:
+        do_fetch([command] + args)
         return
     
     product = match_product_name(args)

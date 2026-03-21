@@ -1,4 +1,5 @@
 import sqlite3 as sl
+from typing import Optional
 from portfolio.calc.changes.change_classes import Change
 # from portfolio.calc.changes.change_str import change_str
 # from portfolio.calc.debts_by_product import net_amount
@@ -8,7 +9,7 @@ from portfolio.utils.lib import named_tuple_factory
 from portfolio.utils.models.actual_total import ActualTotal
 
 
-def previous_by_seq(seq, account_id, product_id, amount, timestamp) -> ActualTotal | None:
+def previous_by_seq(seq, account_id, product_id, amount, timestamp) -> Optional[ActualTotal]:
     sql = """
     select seq, run_id, timestamp, amount
     from actual_total act

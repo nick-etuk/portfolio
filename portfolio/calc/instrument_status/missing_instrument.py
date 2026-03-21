@@ -47,5 +47,5 @@ def missing_instrument(run_mode: str, run_id: int):
     )
 
 if __name__ == "__main__":
-    run_id, _ = get_last_run_id()
-    missing_instrument("dry_run", run_id)
+    my_run_id, _ = get_last_run_id()
+    missing_instrument("dry_run", my_run_id)

@@ -1,6 +1,6 @@
 import os
 import sqlite3 as sl
-from typing import Any
+from typing import Any, Optional
 from portfolio.services.api.coin_market_cap import call_cmc_api
 from portfolio.utils.config import db, log_dir
 
@@ -98,11 +98,11 @@ def test_api():
     extract_balances(response, account, chain)
 
 
-def get_price(symbol: str) -> float | None:
+def get_price(symbol: str) -> Optional[float]:
     response = call_cmc_api(symbol)
     if not response or "data" not in response:
         print(f"=>api.get_price: No Coin Market Cap API data for {symbol}")
-        return 0
+        return None
     price_data = response["data"][symbol.upper()]
     # ic(price_data)
     if price_data:
@@ -111,13 +111,13 @@ def get_price(symbol: str) -> float | None:
         return price
 
 
-def get_multiple_prices(symbols: str) -> dict[str, float] | None:
+def get_multiple_prices(symbols: str) -> Optional[dict[str, float]]:
     result = {}
     response = call_cmc_api(symbols)
     # ic(response)
     if not response or "data" not in response:
         print(f"api.get_multiple_prices: No Coin Market Cap API data for {symbols}")
-        return {}
+        return None
     for symbol in symbols.split(","):
         if symbol not in response["data"]:
             print(f"api.get_multiple_prices: No Coin Market Cap API data for {symbol}")

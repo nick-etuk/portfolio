@@ -4,20 +4,21 @@ import sqlite3 as sl
 from datetime import datetime
 # from icecream import ic
 from portfolio.utils.config import db, log_dir
+from portfolio.utils.enums import RunMode
 from portfolio.utils.lib import named_tuple_factory
 from portfolio.services.api.bitquery import get_wallet_balances
 from portfolio.services.api.coin_market_cap import get_multiple_prices
-from workstation1.lib.logging import log
+from pipeline1.lib.logging import log
 
 
-def get_bitquery_balances(run_mode):
+def get_bitquery_balances(run_mode: RunMode) -> list[list[str]]:
     """
     Get cash balances from Bitquery API
     Is this really just cash balances, or is it all balances for each account?
     """
     # print(f"{__name__}.{inspect.stack()[0][3]}")
     result = []
-    if run_mode != "normal":
+    if run_mode != RunMode.NORMAL:
         return result
 
     output_dir = os.path.join(log_dir, "bitquery_balances")

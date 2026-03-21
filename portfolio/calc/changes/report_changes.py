@@ -70,7 +70,7 @@ def get_product_changes(run_id, account_id, account):
         if change.change == 0:
             continue
 
-        info(f"Changes: {account} {row.product} {round(amount)} {round(change.change)} {change.timespan}")
+        info(f"Changes: {account} {row.product} {round(amount)} {round(change.change)} in {change.timespan}")
         # table.append([account, product.product, amount, change])
 
         # results.append(                {product.product: {"amount": amount, "change": change, "apr": apr}}            )

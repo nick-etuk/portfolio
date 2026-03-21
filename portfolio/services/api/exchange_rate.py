@@ -1,6 +1,6 @@
 import os
 import sqlite3 as sl
-from typing import Any
+from typing import Any, Optional
 from portfolio.utils.config import db, log_dir
 
 from portfolio.utils.lib import named_tuple_factory
@@ -15,7 +15,7 @@ from requests.exceptions import Timeout, TooManyRedirects
 import json
 
 
-def call_exchange_rate_api() -> dict[str, Any] | None:
+def call_exchange_rate_api() -> Optional[dict[str, Any]]:
     """
     curl -X GET https://v6.exchangerate-api.com/v6/f90cb703452638efbdb6d0f2/latest/USD  \
     -H 'Content-Type: application/json' \
@@ -38,22 +38,23 @@ def call_exchange_rate_api() -> dict[str, Any] | None:
         return None
 
 
-def extract_exchange_rate(response: dict[str, Any], currency: str) -> float | None:
+def extract_exchange_rate(response: dict[str, Any], currency: str) -> Optional[float]:
     if currency not in response["conversion_rates"]:
         warn(f"exchange_rate_api: No conversion rate for {currency}")
-        return 0
+        return None
     
     rate = response["conversion_rates"][currency]
     info(f"exchange_rate_api: {currency} \t {rate}")
     return rate
 
 
-def save_response(response: dict[str, Any], filename: str) -> str | None:
+def save_response(response: dict[str, Any], filename: str) -> Optional[str]:
     with open(filename, "w") as f:
         f.write(json.dumps(response))
+    return filename
 
-
-def get_exchange_rate(account_id, product_id) -> dict[str, Any] | None:
+# pylint: disable-next=unused-argument
+def get_exchange_rate(run_mode: str, account_id: str, product_id: str, product_descr: str) -> Optional[dict[str, Any]]:
     sql = """
     Select act.units, act.price
     from actual_total act
@@ -98,4 +99,3 @@ def get_exchange_rate(account_id, product_id) -> dict[str, Any] | None:
 
 if __name__ == "__main__":
     init()
-    # print(get_exchange_rate(run_mode="normal", account_id=1, product_id="GBP", product=""))

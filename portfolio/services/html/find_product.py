@@ -1,6 +1,6 @@
 from datetime import datetime
 from dateutil.parser import parse
-from portfolio.calc.changes.days_ago import get_timespan_descr
+from portfolio.calc.changes.days_ago import timespan_descr
 from portfolio.utils.init import warn
 from portfolio.utils.utils import first_number
 from portfolio.utils.config import db
@@ -113,7 +113,7 @@ def find_product(html, row, account_id):
             # info(f"{amount_row.account} {amount_row.address}")
             # product_amount_str = input(f"{row.product} ({amount_row.old_amount}):")
             warn(
-                f"{row.product} not found in HTML. Last seen {get_timespan_descr(datetime.now(), parse(last_seen_row.timestamp))} ago - {last_seen_row.amount} {last_seen_row.account} {last_seen_row.address}"
+                f"{row.product} not found in HTML. Last seen {timespan_descr(datetime.now(), parse(last_seen_row.timestamp))} ago - {last_seen_row.amount} {last_seen_row.account} {last_seen_row.address}"
             )
 
     return float(product_amount_str) if product_amount_str else 0

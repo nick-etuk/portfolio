@@ -3,7 +3,8 @@ from portfolio.utils.lib import named_tuple_factory
 from portfolio.utils.config import db
 
 
-def product_too_high_risk():
+# pylint: disable-next=unused-argument
+def product_too_high_risk(combined_total: float):
     """
     Product too high risk for account.
     """

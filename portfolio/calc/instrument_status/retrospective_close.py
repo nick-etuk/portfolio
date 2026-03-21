@@ -1,10 +1,12 @@
 from portfolio.calc.instrument_status.status_sql import insert_status_rows
+from portfolio.utils.enums import RunMode
 # from icecream import ic
 # from portfolio.utils.init import info
 
 
 def retrospecive_close(run_mode: str, run_id: int):
-    # print(f"{__name__}.{inspect.stack()[0][3]}")
+    if run_mode != RunMode.NORMAL:
+        return
 
     sql = """
     select act.seq, act.run_id, ac.descr as account, prod.descr as product,

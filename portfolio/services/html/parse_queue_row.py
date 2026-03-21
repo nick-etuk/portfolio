@@ -13,7 +13,7 @@ from portfolio.utils.config import db
 from portfolio.definitions import root_dir
 from portfolio.services.html.find_product import find_product
 from portfolio.utils.init import init
-from workstation1.lib.logging import log
+from pipeline1.lib.logging import log
 from portfolio.utils.lib import named_tuple_factory, get_last_seq
 from portfolio.utils.models.actual_total import ActualTotal
 from portfolio.utils.utils import first_number

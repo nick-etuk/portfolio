@@ -48,10 +48,11 @@ def get_details(product_id: int):
 
     return details, total
 
-
-def medium_risk_products():
+# pylint: disable-next=unused-argument
+def medium_risk_products(combined_total: float):
     """
     No more than 10% in any one product, regardless of risk
+    Must accept combined total as an argument, even if it is not used as this is a common interface for all risk levels. 
     """
 
     sql = """

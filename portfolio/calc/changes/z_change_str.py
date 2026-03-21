@@ -1,5 +1,5 @@
 from dateutil.parser import parse
-from portfolio.calc.changes.days_ago import get_timespan_descr
+from portfolio.calc.changes.days_ago import timespan_descr
 from portfolio.calc.changes.apr import calc_apr
 
 
@@ -22,7 +22,7 @@ def change_str(amount, timestamp, previous_amount, previous_timestamp):
         # days_str1 = "day" if round(days) == 1 else "days"
         # days_str2 = "{:.1f}".format(days).strip("0").strip(".")
         # days_str = days_str2 + " " + days_str1
-        timespan = get_timespan_descr(current_timestamp, prev_timestamp)
+        timespan = timespan_descr(current_timestamp, prev_timestamp)
         # days_str = f"{days:g} {days_str1}"
         if apr > 0.1:
             # change_str += "  " + "{:.0f}".format(apr) + "%  " + days_str

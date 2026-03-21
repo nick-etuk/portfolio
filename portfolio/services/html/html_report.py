@@ -1,16 +1,16 @@
 import os
+# import platform
+# import subprocess
 from datetime import datetime
-import platform
-import subprocess
 from tabulate import tabulate
-from portfolio.calc.targets import targets
-from portfolio.calc.bitquery_balances import get_bitquery_balances
-from portfolio.calc.changes.report_changes import report_changes
-from portfolio.calc.totals.show_totals import show_totals
-from portfolio.reports.wallet_totals import get_wallet_totals
+# from portfolio.calc.targets import targets
+# from portfolio.calc.bitquery_balances import get_bitquery_balances
+# from portfolio.calc.changes.report_changes import report_changes
+# from portfolio.calc.totals.show_totals import show_totals
+# from portfolio.reports.wallet_totals import get_wallet_totals
+# from portfolio.utils.lib import get_last_run_id
 from portfolio.utils.config import output_dir
 from portfolio.utils.init import current_logfile, init
-from portfolio.utils.lib import get_last_run_id
 
 
 def create_html_report(
@@ -167,8 +167,11 @@ def create_html_report(
         headers=["Account", "Instrument", "Value", "Status", "Absence count"],
     )
 
-    with open(current_logfile(), "r") as f:
-        log_messages = f.read()
+    if not os.path.exists(current_logfile()):
+        log_messages = "No log file found."
+    else:
+        with open(current_logfile(), "r") as f:
+            log_messages = f.read()
 
     log_messages = log_messages.replace("\n", "<br>")
     html = html_template.replace("{{", "{")
@@ -194,24 +197,24 @@ def create_html_report(
 
 if __name__ == "__main__":
     init()
-    run_id, timestamp = get_last_run_id()
-    changes_table = report_changes(run_id)
-    totals = show_totals(run_id=run_id, timestamp=timestamp, totals_mode="total")
-    print("totals table 0b:", totals.totals_table, "\n")
-    targets_table = targets(totals)
-    print("totals table 1:", totals.totals_table, "\n")
-    html_file = create_html_report(
-        changes=changes_table,
-        totals_table=totals.totals_table,
-        targets=targets_table,
-        bitquery_balances=None,
-        wallet_totals=get_wallet_totals(),
-        instrument_status_changes=None,
-        risk_violations="",
-    )
+    # run_id, timestamp = get_last_run_id()
+    # changes_table = report_changes(run_id)
+    # totals = show_totals(run_id=run_id, timestamp=timestamp, totals_mode="total")
+    # print("totals table 0b:", totals.totals_table, "\n")
+    # targets_table = targets(totals)
+    # print("totals table 1:", totals.totals_table, "\n")
+    # html_file = create_html_report(
+    #     changes=changes_table,
+    #     totals_table=totals.totals_table,
+    #     targets=targets_table,
+    #     bitquery_balances=None,
+    #     wallet_totals=get_wallet_totals(),
+    #     instrument_status_changes=None,
+    #     risk_violations="",
+    # )
 
-    # subprocess.Popen([r"C:\Program Files\Mozilla Firefox\firefox.exe", html_file])
-    if platform.system() == "Windows":
-        subprocess.Popen([r"pwsh.exe", "-c", html_file], shell=True)
-    else:
-        subprocess.Popen([r"open", html_file])
+    # # subprocess.Popen([r"C:\Program Files\Mozilla Firefox\firefox.exe", html_file])
+    # if platform.system() == "Windows":
+    #     subprocess.Popen([r"pwsh.exe", "-c", html_file], shell=True)
+    # else:
+    #     subprocess.Popen([r"open", html_file])

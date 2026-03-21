@@ -1,4 +1,5 @@
 import sqlite3 as sl
+from typing import Optional
 from dateutil.parser import parse
 from portfolio.calc.changes.change_classes import Change
 # from portfolio.calc.changes.change_str import change_str
@@ -6,7 +7,7 @@ from portfolio.calc.changes.change_classes import Change
 from portfolio.utils.dict_to_object import AttrDict
 from portfolio.utils.lib import named_tuple_factory
 from portfolio.utils.config import db
-from workstation1.lib.logging import log
+from pipeline1.lib.logging import log
 
 
 def get_prevous_by_timestamp(
@@ -17,7 +18,7 @@ def get_prevous_by_timestamp(
     product,
     current_amount,
     current_timestamp,
-) -> AttrDict | None:
+) -> Optional[AttrDict]:
     sql = """
     select run_id, seq, timestamp, amount
     from actual_total act
@@ -39,7 +40,7 @@ def get_prevous_by_timestamp(
         ).fetchone()
 
     if not row:
-        return
+        return None
 
     # change, _ = change_str(
     #     amount=current_amount,

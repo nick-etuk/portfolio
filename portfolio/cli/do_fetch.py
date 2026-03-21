@@ -1,26 +1,33 @@
 
 from datetime import datetime
+from typing import Optional
 from portfolio.services.fetch_data import fetch_data
 from portfolio.utils.init import init
-from workstation1.lib.logging import log
+from pipeline1.lib.logging import log
 from portfolio.utils.next_run_id import get_timestamp, next_run_id
 from portfolio.utils.show_usage import show_usage
+from portfolio.utils.enums import RunMode
+# from icecream import ic
 
+fetch_modes = [mode.value for mode in RunMode]
 
-def do_fetch(args: list[str]) -> None:
-    fetch_mode = "normal"
+def do_fetch(args: Optional[list[str]] = None) -> None:
+    if args is None:
+        args = []
     args_len = len(args)
-
+    if args_len == 0:
+        run_mode: str = RunMode.NORMAL.value
+    else:
+        run_mode = args[0]
+    log.debug(f"Run mode from args: {run_mode}")
     if args_len >= 1:
-        fetch_modes = ["retry", "reload", "dry_run", "report"]
-        if args[0] not in fetch_modes:
-            log.error(f"Invalid fetch mode: {args[0]}")
+        if run_mode not in fetch_modes:
+            log.error(f"Invalid run mode: {run_mode}")
             show_usage()
             return
 
-        fetch_mode = args[0]
 
-    run_id, timestamp = next_run_id(fetch_mode)
+    run_id, timestamp = next_run_id(run_mode)
     init(run_id)
 
     if args_len >= 2:
@@ -35,5 +42,5 @@ def do_fetch(args: list[str]) -> None:
     if args_len == 3:
         account_to_reload = args[2]
 
-    fetch_data(fetch_mode, run_id, timestamp, account_to_reload)
+    fetch_data(run_mode, run_id, timestamp, account_to_reload)
     

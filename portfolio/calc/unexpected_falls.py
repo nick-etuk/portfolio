@@ -1,4 +1,4 @@
-from workstation1.lib.logging import log
+from pipeline1.lib.logging import log
 from portfolio.calc.changes.change_classes import Change
 from portfolio.utils.lib import named_tuple_factory
 import sqlite3 as sl

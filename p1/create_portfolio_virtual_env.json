@@ -1,0 +1,4 @@
+{
+  "isActive": false,
+  "dependencies": ["install_portfolio"]
+}

@@ -5,7 +5,7 @@ from datetime import datetime
 from portfolio.interactive.manual_balances.get_manual_balance import get_manual_balance
 from portfolio.utils.config import db, data_dir
 from portfolio.utils.lib import named_tuple_factory
-from workstation1.lib.logging import log
+from pipeline1.lib.logging import log
 
 # from icecream import ic
 
@@ -54,7 +54,6 @@ def get_manual_balances(run_id: int, timestamp: str) -> None:
 
     for row in rows:
         get_manual_balance(row.account_id, run_id, timestamp)
-    sys.exit(0)
 
 
 if __name__ == "__main__":

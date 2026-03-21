@@ -1,11 +1,12 @@
 import sqlite3 as sl
+from typing import Optional
 from portfolio.utils.config import db
 from portfolio.utils.init import warn
 from portfolio.utils.lib import named_tuple_factory
 from portfolio.utils.models.actual_total import ActualTotal
 
 
-def first_entry(account_id: int, product_id: int)-> ActualTotal | None:
+def first_entry(account_id: int, product_id: int)-> Optional[ActualTotal]:
     sql = """
     select seq, run_id, timestamp, amount
     from actual_total act

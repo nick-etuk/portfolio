@@ -3,7 +3,7 @@ import os
 import sqlite3 as sl
 # from icecream import ic
 from portfolio.services.queue.queue_row import queue_row
-from workstation1.lib.logging import log
+from pipeline1.lib.logging import log
 from portfolio.utils.lib import max_queue_id, named_tuple_factory
 from portfolio.utils.config import db
 

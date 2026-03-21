@@ -1,10 +1,12 @@
 # from binance import Client
 
 # from portfolio.utils.config import binance_api_key, binance_api_secret
+from typing import Any, Optional
+
 from portfolio.utils.init import init
 
-
-def binance_balance(account_id, product_id, product):
+# pylint: disable-next=unused-argument
+def binance_balance(run_mode: str, account_id: str, product_id: str, product_descr: str) -> Optional[dict[str, Any]]:
     pass
     # client = Client(api_key=binance_api_key, api_secret=binance_api_secret)
     # # result = client.savings_account()
@@ -20,4 +22,4 @@ def binance_balance(account_id, product_id, product):
 
 if __name__ == "__main__":
     init()
-    print(binance_balance(0, 0, "BUSD"))
+    # print(binance_balance(0, 0, "BUSD"))

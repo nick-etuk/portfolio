@@ -49,8 +49,8 @@ def get_product_details_by_manager(manager: str):
 
     return details, total
 
-
-def auto_fund_managers():
+# pylint: disable-next=unused-argument
+def auto_fund_managers(combined_total: float):
     """
     No more than 2 medium security lots in beefy, grizzly or any other automated fund manager.
     i.e max of 6500 * 2 managed by beefy.

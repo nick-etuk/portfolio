@@ -1,12 +1,13 @@
 from datetime import datetime
 import sqlite3 as sl
 from portfolio.utils.config import db
-from workstation1.lib.logging import log
+from pipeline1.lib.logging import log
 from portfolio.utils.lib import named_tuple_factory
 
 
 def next_run_id(run_mode: str) -> tuple[int, str]:
-    print(f"=>next_run_id: run_mode {run_mode}")
+    if run_mode != 'normal': 
+        log.info(f"Run mode: {run_mode}")
     if run_mode == "dry_run":
         return 0, ''
 
@@ -24,7 +25,9 @@ def next_run_id(run_mode: str) -> tuple[int, str]:
     if run_mode == "normal":
         run_id += 1
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    print(f"Next run_id: {run_id} timestamp: {timestamp}")
+    else:
+        log.info(f"Run Id: {run_id} timestamp: {timestamp}")
+    
     return run_id, timestamp
 
 

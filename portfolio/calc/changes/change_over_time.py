@@ -10,7 +10,7 @@ from portfolio.utils.init import init
 # from icecream import ic
 
 # from portfolio.utils.lib import get_last_run_id
-from workstation1.lib.logging import log
+from pipeline1.lib.logging import log
 
 
 def get_change_overtime(run_id, account_id, product_id, amount, timestamp_str) -> ChangeOverTime:

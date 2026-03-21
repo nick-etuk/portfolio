@@ -1,4 +1,12 @@
 [MASTER]
+ignore-patterns=
+    .venv/*,
+    venv/*,
+    __pycache__/*,
+    build/*,
+    dist/*,
+    z_*,
+    
 disable=
     C0114, C0115, C0116,  # missing module/class/function docstring
     C0301,  # line too long
@@ -13,3 +21,4 @@ disable=
     C0209,  # consider using f-string
     R0903,
     R0902,  # too many instance attributes
+    W0511,  # todo comments

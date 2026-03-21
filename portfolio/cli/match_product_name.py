@@ -1,10 +1,10 @@
-from typing import Any
+from typing import Any, Optional
 from portfolio.cli.match_check import match_check
 from portfolio.cli.match_full import match_full
 from portfolio.cli.match_partial import match_partial
 from portfolio.utils.init import info
 
-def match_product_name(product_name: list[str]) -> dict[str, Any] | None:
+def match_product_name(product_name: list[str]) -> Optional[dict[str, Any]]:
     '''
     Search for a product in a permissive way.
     Only one product must match.
@@ -22,3 +22,5 @@ def match_product_name(product_name: list[str]) -> dict[str, Any] | None:
     matches = match_partial(product_name)
     if match_check(matches, 'Partial match'):
         return matches[0]
+
+    return None

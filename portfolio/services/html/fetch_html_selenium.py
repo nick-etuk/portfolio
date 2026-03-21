@@ -6,13 +6,14 @@ from time import sleep
 from datetime import datetime
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
+from selenium.common.exceptions import WebDriverException, TimeoutException
 # from selenium.webdriver.common.by import By
 # from selenium.webdriver.support.wait import WebDriverWait
 # from portfolio.calc.changes.change_str import change_str
 
 from portfolio.utils.config import db, data_dir
 from portfolio.utils.lib import named_tuple_factory
-from workstation1.lib.logging import log
+from pipeline1.lib.logging import log
 from portfolio.utils.utils import random_pause
 
 # from icecream import ic
@@ -47,7 +48,7 @@ def sub_fetch_html_selenium(queue_item, run_mode):
     #     last_run = c.execute(sql, (queue_item['accountId'],)).fetchone()
 
     # # last_total = last_run.amount
-    last_total = 0 # todo: implement
+    last_total = 0
 
     # url = html_url + queue_item.address
     timestamp = datetime.now()
@@ -96,7 +97,7 @@ def sub_fetch_html_selenium(queue_item, run_mode):
         if run_mode in ["reload", "retry"] or status == "INVALID":
             driver.save_screenshot(os.path.join(output_path, base_filename + ".png"))
 
-    except Exception as e:
+    except (WebDriverException, TimeoutException) as e:
         msg = f"{e}"
         print(msg)
         # print full message to stdout, write truncated version to log

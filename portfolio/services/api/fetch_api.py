@@ -1,6 +1,5 @@
-from datetime import datetime
 import sqlite3 as sl
-
+from datetime import datetime
 from dateutil.parser import parse
 from portfolio.calc.changes.change_classes import Change
 # from portfolio.calc.changes.change_str import change_str
@@ -8,12 +7,9 @@ from portfolio.calc.instrument_status.insert_actual_total import insert_actual_t
 from portfolio.calc.previous.previous_by_run_id import previous_by_run_id
 from portfolio.services.api.exchange_rate import get_exchange_rate
 from portfolio.utils.config import db
-from portfolio.utils.lib import (
-    get_last_run_id,
-    named_tuple_factory,
-)
+from portfolio.utils.lib import named_tuple_factory
 from portfolio.utils.init import init
-from workstation1.lib.logging import log
+from pipeline1.lib.logging import log
 
 # from changes import change_str, get_last_run_id
 # from portfolio.services.api.ftx import ftx_balance
@@ -62,13 +58,18 @@ def fetch_api(run_mode, run_id, timestamp):
 
     for row in rows:
         # log.debug(f"{row.data_source}: {row.account} {row.product}")
+        handler = api.get(row.data_source)
+        if handler is None:
+            log.warn(f"Unsupported data source: {row.data_source}")
+            continue
+
         try:
-            result = api[row.data_source](
+            result = handler(
                 run_mode=run_mode,
                 account_id=row.account_id,
                 product_id=row.product_id,
-                product=row.product)
-        except Exception as e:
+                product_descr=row.product)
+        except (ConnectionError, TimeoutError, ValueError, TypeError, KeyError) as e:
             msg = f"{e}"
             log.warn(msg[:130])
             log.info(f"Error row: {row.data_source}, {row.account}, {row.product}")
@@ -115,6 +116,6 @@ def fetch_api(run_mode, run_id, timestamp):
 
 if __name__ == "__main__":
     init()
-    run_id, timestamp = get_last_run_id()
-    print(f"last run_id, timestamp: {run_id}, {timestamp}")
+    # run_id, timestamp = get_last_run_id()
+    # print(f"last run_id, timestamp: {run_id}, {timestamp}")
     # fetch_api(run_id, timestamp)

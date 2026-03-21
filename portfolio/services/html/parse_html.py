@@ -18,10 +18,8 @@ def parse_html(run_mode: str, run_id: int = 0, reload_account: str = ''):
     args = ()
 
     if run_mode == "reload":
-        """
-        Reload with an argument: Parse the given run_id.
-        Reload with no argumnents: Parse the last run_id
-        """
+        # Reload with an argument: Parse the given run_id.
+        # Reload with no argumnents: Parse the last run_id
         sql = """
             select q.queue_id, q.run_id, q.timestamp, q.account_id, ac.descr as account, q.filename 
             from html_parse_queue q, account ac
@@ -39,9 +37,7 @@ def parse_html(run_mode: str, run_id: int = 0, reload_account: str = ''):
             args = (reload_account,)
 
     if run_mode == "retry":
-        """
-        Retry: Try again to parse failed runs
-        """
+        # Retry: Try again to parse failed runs
         sql = """
             select q.queue_id, q.run_id, q.timestamp, q.account_id, ac.descr as account, q.filename 
             from html_parse_queue q, account ac

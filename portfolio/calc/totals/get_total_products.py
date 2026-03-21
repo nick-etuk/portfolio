@@ -3,7 +3,7 @@ from dateutil.parser import parse
 import sqlite3 as sl
 from portfolio.calc.changes.change_classes import ChangeOverTime
 from portfolio.calc.changes.change_over_time import get_change_overtime
-from portfolio.calc.changes.days_ago import get_timespan_descr
+from portfolio.calc.changes.days_ago import timespan_descr
 from portfolio.utils.config import db
 from portfolio.utils.lib import named_tuple_factory
 
@@ -61,7 +61,7 @@ def get_total_products(run_id, timestamp, account_id, account, totals_mode):
 
         prev_timestamp = parse(row.timestamp)
         if (datetime.now() - prev_timestamp).days > 2:
-            last_updated_str = get_timespan_descr(datetime.now(), prev_timestamp)
+            last_updated_str = timespan_descr(datetime.now(), prev_timestamp)
         else:
             last_updated_str = ""
 

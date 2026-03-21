@@ -2,8 +2,8 @@ from portfolio.utils.lib import named_tuple_factory
 import sqlite3 as sl
 from portfolio.utils.config import db
 
-
-def high_risk_products():
+# pylint: disable-next=unused-argument
+def high_risk_products(combined_total: float):
     """
     No more 850 in one high risk product.
     """
