@@ -1,1 +1,1 @@
-install_py_packages 'portfolio'
+pip_install 'portfolio'
