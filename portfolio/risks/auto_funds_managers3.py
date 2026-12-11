@@ -1,13 +1,11 @@
-import inspect
+import sqlite3 as sl
 from portfolio.risks.auto_funds_managers import get_product_details_by_manager
 from portfolio.utils.lib import named_tuple_factory
-import sqlite3 as sl
 from portfolio.utils.config import db
-from icecream import ic
 
-
+# pylint: disable-next=unused-argument
 def auto_fund_managers3(combined_total: float):
-    print(f"{__name__}.{inspect.stack()[0][3]}")
+    # print(f"{__name__}.{inspect.stack()[0][3]}")
     """
     No more than 2 positions with any other automated fund manager.
     """

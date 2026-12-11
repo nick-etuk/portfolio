@@ -1,21 +1,18 @@
 from portfolio.utils.config import bitquery_api_key
-from icecream import ic
 from requests import post
 
 
 def bitquery_api(query: str):
     headers = {"X-API-KEY": bitquery_api_key}
-    request = post(
-        "https://graphql.bitquery.io/", json={"query": query}, headers=headers
-    )
+    request = post(url="https://graphql.bitquery.io/", json={"query": query}, headers=headers, timeout=10)
     if request.status_code == 200:
         return request.json()
-    else:
-        raise Exception(
-            "Query failed and return code is {}.      {}".format(
-                request.status_code, query
-            )
+    
+    raise Exception(
+        "Query failed and return code is {}.      {}".format(
+            request.status_code, query
         )
+    )
 
 
 def get_wallet_balances(address: str):

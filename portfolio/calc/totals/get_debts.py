@@ -1,7 +1,6 @@
 import sqlite3 as sl
 from portfolio.utils.config import db
 from portfolio.utils.lib import named_tuple_factory
-from icecream import ic
 
 
 def get_debts(borrower_account_id):

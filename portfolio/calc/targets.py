@@ -5,8 +5,8 @@ from portfolio.utils.lib import named_tuple_factory
 import sqlite3 as sl
 from portfolio.utils.config import db
 from dateutil.parser import parse
-from icecream import ic
-from portfolio.utils.init import init, log
+# from icecream import ic
+from portfolio.utils.init import init
 
 table = []
 
@@ -95,5 +95,3 @@ def targets(totals: TotalClass):
 if __name__ == "__main__":
     # log(tabulate(details, headers="firstrow"))
     init()
-    result = targets()
-    ic(result)

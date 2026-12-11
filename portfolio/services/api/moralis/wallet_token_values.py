@@ -1,10 +1,13 @@
 import re
 import sqlite3 as sl
+from typing import Any
 from portfolio.calc.instrument_status.insert_actual_total import insert_actual_total
-from portfolio.services.api.moralis.wallet_chains import get_wallet_chains
+# from portfolio.services.api.moralis.wallet_chains import get_wallet_chains
 from portfolio.utils.config import db
+from portfolio.utils.enums import RunMode
 from portfolio.utils.lib import named_tuple_factory
-from portfolio.utils.next_seq import get_next_seq
+from portfolio.utils.models.actual_total import ActualTotal
+# from portfolio.utils.next_seq import get_next_seq
 from portfolio.services.api.moralis.moralis_config import (
     moralis_wallet_chains,
     spam_indicators,
@@ -13,14 +16,12 @@ from portfolio.services.api.moralis.moralis_config import (
     existing_moralis_products,
     stable_coins,
 )
-from portfolio.services.api.moralis.call_api import (
-    call_moralis_api,
-    load_last_response,
-    save_response,
-)
+from portfolio.services.api.moralis.call_api import call_moralis_api, save_response
+from portfolio.services.api.moralis.load_last_response import load_last_response
+
 from portfolio.services.api.moralis.add_cmc_prices import add_cmc_prices
-from portfolio.utils.init import init, log, info, warn
-from icecream import ic
+from portfolio.utils.init import init
+from pipeline1.lib.logging import log
 
 
 def insert_product(symbol_name, chain):
@@ -58,7 +59,9 @@ def insert_transaction(run_id, timestamp, account_id, symbol: dict):
     symbol_name = symbol["symbol"]
     value = symbol["value"]
 
-    insert_actual_total(
+    log.bold(f"Amount from API MORALIS_TOKEN_API: {account_id} {symbol_name} {round(value)}")
+
+    insert_actual_total(ActualTotal(
         run_id=run_id,
         timestamp=timestamp,
         account_id=account_id,
@@ -66,15 +69,16 @@ def insert_transaction(run_id, timestamp, account_id, symbol: dict):
         amount=value,
         units=symbol["units"],
         price=symbol["price"],
-    )
+    ))
 
 
 def save_balances(run_mode, run_id, timestamp, account_id, account, symbols: dict):
+    if run_mode != RunMode.NORMAL:
+        return
     for symbol_name in symbols:
         symbol = symbols[symbol_name]
         if "value" not in symbol:
-            warn(f"Symbol {symbol_name} has no value")
-            ic(symbol)
+            log.warn(f"Symbol {symbol_name} has no value")
             continue
         if account == "Old Personal Medium" and symbol_name == "BUSD":
             # Incorrect values returned by Moralis for Old Personal Medium 	 BUSD bsc 	 13006
@@ -83,18 +87,17 @@ def save_balances(run_mode, run_id, timestamp, account_id, account, symbols: dic
         if value < 1:
             # print(f"Skipping {symbol_name} with value {value}")
             continue
-        info(
-            f"Moralis API token: {account} \t {symbol_name} {symbol['chain']} \t {round(value)}"
-        )
-        if run_mode == "dry_run":
-            continue
+        # log.info(
+        #     f"Moralis API token: {account} \t {symbol_name} {symbol['chain']} \t {round(value)}"
+        # )
+
         insert_product(symbol_name, symbol["chain"])
         insert_transaction(
             run_id=run_id, timestamp=timestamp, account_id=account_id, symbol=symbol
         )
 
 
-def extract_token_units(response: object, chain: str):
+def extract_token_units(response: Any, chain: str):
     amount_str = response["balance"]
     if amount_str and "decimals" in response:
         decimals = response["decimals"]
@@ -142,7 +145,7 @@ def moralis_wallet_token_values(run_mode, run_id, timestamp):
             continue
         for chain in moralis_wallet_chains[account_row.account_id]:
             if run_mode == "dry_run":
-                response = load_last_response(f"tokens_{account_row.account}", chain)
+                response = load_last_response(api_name='MORALIS_TOKEN_API', account=f"tokens_{account_row.account}", category=chain)
                 if not response:
                     continue
             else:

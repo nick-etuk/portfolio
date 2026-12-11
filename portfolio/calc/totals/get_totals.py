@@ -4,7 +4,6 @@ from portfolio.utils.lib import named_tuple_factory
 from portfolio.utils.init import info
 from portfolio.calc.totals.get_total_products import get_total_products
 from portfolio.calc.totals.total_class import TotalClass
-from icecream import ic
 
 
 def get_totals(run_id, timestamp, totals_mode, account_id=0) -> TotalClass:

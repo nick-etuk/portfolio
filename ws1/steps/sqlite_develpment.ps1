@@ -1,2 +1,2 @@
-Set-Location "C:\repos\portfolio"
+Set-Location $CURRENT_PROJECT_ROOT
 code .

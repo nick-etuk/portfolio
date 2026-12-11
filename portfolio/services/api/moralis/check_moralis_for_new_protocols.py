@@ -10,7 +10,6 @@ from portfolio.services.api.moralis.call_api import (
 )
 from portfolio.services.api.moralis.moralis_config import moralis_chain
 from portfolio.services.api.moralis.defi_balances import extract_balances
-from icecream import ic
 
 
 def update_data_source(product_id):

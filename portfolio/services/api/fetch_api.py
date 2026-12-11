@@ -1,28 +1,29 @@
-from datetime import datetime
 import sqlite3 as sl
-import inspect
-from portfolio.calc.changes.change_str import change_str
+from datetime import datetime
+from dateutil.parser import parse
+from portfolio.calc.changes.change_classes import Change
+# from portfolio.calc.changes.change_str import change_str
 from portfolio.calc.instrument_status.insert_actual_total import insert_actual_total
 from portfolio.calc.previous.previous_by_run_id import previous_by_run_id
 from portfolio.services.api.exchange_rate import get_exchange_rate
 from portfolio.utils.config import db
-from portfolio.utils.lib import (
-    get_last_run_id,
-    named_tuple_factory,
-)
-from portfolio.utils.init import init, log, info, warn
+from portfolio.utils.lib import named_tuple_factory
+from portfolio.utils.init import init
+from pipeline1.lib.logging import log
 
 # from changes import change_str, get_last_run_id
 # from portfolio.services.api.ftx import ftx_balance
 from portfolio.services.api.binance import binance_balance
 from portfolio.services.api.moralis.defi_balances import moralis_defi_balance
 from portfolio.services.api.coin_market_cap import cmc_get_value
-from icecream import ic
+# from icecream import ic
+
+from portfolio.utils.models.actual_total import ActualTotal
 
 
 def fetch_api(run_mode, run_id, timestamp):
     if not timestamp:
-        log("Fetch API: No timestamp, using current date and time")
+        log.info("Fetch API: No timestamp, using current date and time")
         timestamp = datetime.now().isoformat()
 
     sql = """
@@ -56,24 +57,30 @@ def fetch_api(run_mode, run_id, timestamp):
         rows = c.execute(sql).fetchall()
 
     for row in rows:
-        info(f"{row.data_source}: {row.account} {row.product}")
+        # log.debug(f"{row.data_source}: {row.account} {row.product}")
+        handler = api.get(row.data_source)
+        if handler is None:
+            log.warn(f"Unsupported data source: {row.data_source}")
+            continue
+
         try:
-            result = api[row.data_source](
+            result = handler(
                 run_mode=run_mode,
                 account_id=row.account_id,
                 product_id=row.product_id,
-                product=row.product)
-        except Exception as e:
+                product_descr=row.product)
+        except (ConnectionError, TimeoutError, ValueError, TypeError, KeyError) as e:
             msg = f"{e}"
-            warn(msg[:130])
-            log(f"Error row: {row.data_source}, {row.account}, {row.product}")
+            log.warn(msg[:130])
+            log.info(f"Error row: {row.data_source}, {row.account}, {row.product}")
             continue
 
         if not result["value"]:
-            warn(f"No value returned by {row.data_source} API for {row.account}, {row.product}")
+            log.warn(f"No value returned by {row.data_source} API for {row.account}, {row.product}")
             continue
 
-        insert_actual_total(
+        # log.bold(f"Amount from API {row.data_source}: {row.account} {row.product} {round(result['value'])}")
+        insert_actual_total(ActualTotal(
             run_id=run_id,
             timestamp=timestamp,
             account_id=row.account_id,
@@ -81,7 +88,7 @@ def fetch_api(run_mode, run_id, timestamp):
             amount=result["value"],
             units=result["units"],
             price=result["price"],
-        ),
+        ))
 
         previous = previous_by_run_id(
             run_id=run_id,
@@ -91,18 +98,24 @@ def fetch_api(run_mode, run_id, timestamp):
 
         change = ""
         if previous:
-            change, _ = change_str(
-                amount=result["value"],
-                timestamp=timestamp,
-                previous_amount=previous.amount,
-                previous_timestamp=previous.timestamp,
+            # change, _ = change_str(
+            #     amount=result["value"],
+            #     timestamp=timestamp,
+            #     previous_amount=previous.amount,
+            #     previous_timestamp=previous.timestamp,
+            # )
+            change = Change(
+                old_value=previous.amount,
+                new_value=result["value"],
+                from_date=parse(previous.timestamp),
+                to_date=timestamp,
             )
 
-        info(f"{row.data_source} {row.account} {row.product}: {round(result['value'])}  {change}")
+        log.bold(f"{row.data_source} {row.account} {row.product}: {round(result['value'])}  {change.change_str if change else ''}")
 
 
 if __name__ == "__main__":
     init()
-    run_id, timestamp = get_last_run_id()
-    print(f"last run_id, timestamp: {run_id}, {timestamp}")
-    fetch_api(run_id, timestamp)
+    # run_id, timestamp = get_last_run_id()
+    # print(f"last run_id, timestamp: {run_id}, {timestamp}")
+    # fetch_api(run_id, timestamp)

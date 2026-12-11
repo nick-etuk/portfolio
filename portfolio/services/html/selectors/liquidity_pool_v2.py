@@ -1,5 +1,5 @@
 import re
-from icecream import ic
+# from icecream import ic
 
 
 def select_liquidity_pool(html, columns, product, chain, project, html_label):

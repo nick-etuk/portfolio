@@ -1,14 +1,14 @@
-import inspect
-from icecream import ic
 from portfolio.calc.changes.report_changes import get_account_changes
 from portfolio.utils.lib import get_last_run_id
 
+# from icecream import ic
 
+# pylint: disable-next=unused-argument
 def interest_rate_too_high(combined_total: float):
     """
     APR should not be higher than 20%.
     """
-    last_run_id, timestamp = get_last_run_id()
+    last_run_id, _ = get_last_run_id()
     rows = get_account_changes(last_run_id)
     instances = []
     for row in rows:
@@ -21,4 +21,4 @@ def interest_rate_too_high(combined_total: float):
 
 
 if __name__ == "__main__":
-    ic(interest_rate_too_high(421))
+    pass

@@ -1,8 +1,9 @@
 import sqlite3 as sl
+from typing import Any
 from portfolio.utils.config import db
 from portfolio.utils.lib import named_tuple_factory
 
-def match_full(words: list[str]) -> str:
+def match_full(words: list[str]) -> list[dict[str, Any]]:
     '''
     Search for a product in a permissive way.
     Only one product must match.
@@ -18,7 +19,7 @@ def match_full(words: list[str]) -> str:
         c = conn.cursor()
         rows = c.execute(prod_sql).fetchall()
 
-    matches = []
+    matches: list[dict[str, Any]] = []
 
     for row in rows:
         all_words_matched = True

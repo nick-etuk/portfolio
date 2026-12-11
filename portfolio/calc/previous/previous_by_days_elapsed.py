@@ -1,11 +1,11 @@
 import sqlite3 as sl
-from portfolio.cli.net_trades import net_trades
+from typing import Optional
 from portfolio.utils.config import db
-from portfolio.utils.dict_to_object import AttrDict
 from portfolio.utils.lib import named_tuple_factory
+from portfolio.utils.models.actual_total import ActualTotal
 
 
-def previous_by_days_elapsed(account_id: int, product_id: int, days: float):
+def previous_by_days_elapsed(account_id: int, product_id: int, days: float)-> Optional[ActualTotal]:
     sql = """
     select seq, run_id, timestamp, amount
     from actual_total act
@@ -29,11 +29,9 @@ def previous_by_days_elapsed(account_id: int, product_id: int, days: float):
     # net_amount = net_trades(as_of_date=row.timestamp, account_id=account_id, product_id=product_id)
     # amount = net_amount if net_amount else row.amount
     amount = row.amount
-    return AttrDict(
-        {
-            "seq": row.seq,
-            "run_id": row.run_id,
-            "timestamp": row.timestamp,
-            "amount": amount,
-        }
-    )
+    return ActualTotal(
+        seq=row.seq,
+        run_id=row.run_id,
+        timestamp=row.timestamp,
+        amount=amount,
+    )   

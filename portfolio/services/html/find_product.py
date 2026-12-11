@@ -1,19 +1,27 @@
 from datetime import datetime
-import re
 from dateutil.parser import parse
-from icecream import ic
-from portfolio.calc.changes.days_ago import days_ago
-from portfolio.utils.init import info, log, warn
+from portfolio.calc.changes.days_ago import timespan_descr
+from portfolio.utils.init import warn
 from portfolio.utils.utils import first_number
 from portfolio.utils.config import db
-from portfolio.services.html.selectors.liquidity_pool_v2 import (
-    select_liquidity_pool,
-)
-from portfolio.services.html.selectors.liquidity_pool_v1 import select_liquidity_pool_v1
 import sqlite3 as sl
-from portfolio.utils.lib import (
-    named_tuple_factory,
+from portfolio.utils.lib import named_tuple_factory
+from portfolio.services.html.selectors.liquidity_pool_v2 import select_liquidity_pool
+from portfolio.services.html.selectors.other import (
+    subtotal,
+    wallet,
+    beefy_ape_usdt,
+    beefy_baby_usdt,
+    beefy_fantom,
+    beefy_usd_plus,
+    aave,
+    spooky,
+    quickswap_usdc_dai,
+    yearn_dai,
+    select_asset_summary,
 )
+
+# from icecream import ic
 
 
 def find_product(html, row, account_id):
@@ -22,161 +30,32 @@ def find_product(html, row, account_id):
     p.project, p.html_label, p.html_table_columns,
     """
 
-    def subtotal(product, chain, project, html_label):
-        div = html.find("div", class_=re.compile("HeaderInfo_totalAsset.*"))
-        result = div.text
-        return result
-
-    def wallet(product, chain, project, html_label):
-        """
-        <div title="Wallet" class="ProjectCell_assetsItemNameText__l9fan view_ellipsis__Z0mvR">Wallet</div>
-        <div class="ProjectCell_assetsItemWorth__EMwu2">$561</div>
-        """
-        result = ""
-        div = html.find("div", title="Wallet")
-        if div:
-            # amount_class = "ProjectCell_assetsItemWorth"
-            # d2 = div.select(f"div[class^={amount_class}]")
-            next_div = div.find_next_sibling(
-                "div", class_=re.compile("ProjectCell_assetsItemWorth.*")
-            )
-            if next_div:
-                result = next_div.text
-        return result
-
-    def beefy_separate_pool_links(protocol_label, pool):
-        # print("=>beefy_separate_pool_links")
-        # ic(protocol_label, pool)
-        # non-standard selector
-        child = html.find("div", id=re.compile(protocol_label, re.IGNORECASE))
-        if not child:
-            return ""
-        parent = child.find_parent("div")
-        if not parent:
-            return ""
-        pool_components = pool.split("+")
-        for component in pool_components:
-            link = parent.find_next(
-                "a", text=re.compile(component.strip(), re.IGNORECASE)
-            )
-            if not link:
-                print(f"Link not found for {component}")
-                return ""
-        amount = parent.find_next("span", text=re.compile(r"\$\d+(?:\.\d+)?"))
-        if not amount:
-            print("Amount not found in parent div")
-            return ""
-        return amount.text
-
-    def beefy_ape_usdt(product, chain, project, html_label):
-        # result = beefy_v2("bsc_beefy", "USDT + BUSD")
-        # result = beefy_separate_pool_links({chain}_{project}, html_label)
-        result = beefy_separate_pool_links("bsc_beefy", "USDT + BUSD")
-        # prevent clash with Babyswap, which has the same silouette (bsc_beefy, "USDT + BUSD")
-        # but Babyswap will have smaller balance of around $500
-        if not result:
-            return 0
-        amount = first_number(result.replace("$", "").replace(",", ""))
-        return "" if float(amount) < 1500 else result
-
-    def beefy_fantom(product, chain, project, html_label):
-        # return beefy_v2("ftm_beefy", "USDC + DAI")
-        return beefy_separate_pool_links("ftm_beefy", "USDC + DAI")
-
-    def beefy_usd_plus(product, chain, project, html_label):
-        return beefy_separate_pool_links("op_beefy", "USD+ + USDC")
-
-    def beefy_baby_usdt(product, chain, project, html_label):
-        # result = beefy_v2("bsc_beefy", "USDT + BUSD")
-        result = beefy_separate_pool_links("bsc_beefy", "USDT + BUSD")
-
-        # prevent clash with Apeswap, which has the same silouette (bsc_beefy, "USDT + BUSD")
-        if not result:
-            return result
-        amount = first_number(result.replace("$", "").replace(",", ""))
-        return "" if float(amount) > 1500 else result
-
-    def aave(product, chain, project, html_label):
-        aave_coin = product.split()[-1]
-        div = html.find("div", id="avax_aave3")
-        if not div:
-            return ""
-        d2 = div.find_next("div", text=aave_coin)
-        if not d2:
-            return ""
-        d3 = d2.find_next("span", text=re.compile(r"\$\d+(?:\.\d+)?"))
-        if not d3:
-            return ""
-        result = d3.text
-        return result
-
-
-    def spooky(product, chain, project, html_label):
-        spooky_pool = {
-            "SpookySwap USDC + DAI": "USDC + DAI"
-        }
-
-        pool = spooky_pool[product]
-        div = html.find("div", id="ftm_spookyswap")
-        if not div:
-            return ""
-        d2 = div.find_next("div", text=pool)
-        if not d2:
-            return ""
-        d3 = d2.find_next("span", text=re.compile(r"\$\d+(?:\.\d+)?"))
-        if not d3:
-            return ""
-        result = d3.text
-        return result
-
-    def quickswap_usdc_dai(product, chain, project, html_label):
-        # return quickswap("USDC + DAI")
-        return select_liquidity_pool_v1(html, "matic_quickswap", "USDC + DAI")
-
-    def yearn_dai(product, chain, project, html_label):
-        # return quickswap("USDC + DAI")
-        return select_liquidity_pool_v1(html, "ftm_yearn2", "DAI")
-
-    def select_asset_summary(product, chain, project, html_label):
-        """
-        <div title="Tetu" class="ProjectCell_assetsItemNameText__l9fan view_ellipsis__Z0mvR">Tetu</div>
-        <div class="ProjectCell_assetsItemWorth__EMwu2">$24</div>
-        """
-        result = ""
-        div = html.find("div", title=re.compile(project, re.IGNORECASE))
-        if div:
-            next_div = div.find_next_sibling(
-                "div", class_=re.compile("ProjectCell_assetsItemWorth.*")
-            )
-            if next_div:
-                result = next_div.text
-        return result
-
-    prod_search = {
+    product_selector_func = {
         "Aave Avlanche USDC": aave,
         "Aave Avlanche USDT": aave,
         "Beefy Babyswap USDT BUSD": beefy_baby_usdt,
         "Beefy Apeswap USDT BUSD": beefy_ape_usdt,
         "Beefy Spiritswap DAI USDC": beefy_fantom,
-        # "Curve aave": liquidity_pool_5_col,
-        # "Beefy Spiritswap DAI USDC": asset_summary,
         "Beefy Veladrome USD Plus": beefy_usd_plus,
-        # "Dystopia DAI": liquidity_pool_3_col,
-        # "Grizzly Pancacke USDT": asset_summary,
         "HTML total": subtotal,
-        # "Penrose DAI": liquidity_pool_5_col,
         "QuickSwap USDC + DAI": quickswap_usdc_dai,
         "SpookySwap USDC + DAI": spooky,
-        # "Stargate USDT": liquidity_pool_4_col,
-        # "Tetu USDC": asset_summary,
         "HTML Wallet Total": wallet,
         "Yearn DAI": yearn_dai,
+        # "Curve aave": liquidity_pool_5_col,
+        # "Beefy Spiritswap DAI USDC": asset_summary,
+        # "Dystopia DAI": liquidity_pool_3_col,
+        # "Grizzly Pancacke USDT": asset_summary,
+        # "Penrose DAI": liquidity_pool_5_col,
+        # "Stargate USDT": liquidity_pool_4_col,
+        # "Tetu USDC": asset_summary,
     }
 
     prod_descr = row.product
 
-    if prod_descr in prod_search:
-        search_results = prod_search[prod_descr](
+    if prod_descr in product_selector_func:
+        search_results = product_selector_func[prod_descr](
+            html=html,
             product=row.product,
             chain=row.chain,
             project=row.project,
@@ -194,6 +73,7 @@ def find_product(html, row, account_id):
             )
         else:
             search_results = select_asset_summary(
+                html=html,
                 product=row.product,
                 chain=row.chain,
                 project=row.project,
@@ -233,7 +113,7 @@ def find_product(html, row, account_id):
             # info(f"{amount_row.account} {amount_row.address}")
             # product_amount_str = input(f"{row.product} ({amount_row.old_amount}):")
             warn(
-                f"{row.product} not found in HTML. Last seen {days_ago(datetime.now(), parse(last_seen_row.timestamp))} ago - {last_seen_row.amount} {last_seen_row.account} {last_seen_row.address}"
+                f"{row.product} not found in HTML. Last seen {timespan_descr(datetime.now(), parse(last_seen_row.timestamp))} ago - {last_seen_row.amount} {last_seen_row.account} {last_seen_row.address}"
             )
 
     return float(product_amount_str) if product_amount_str else 0

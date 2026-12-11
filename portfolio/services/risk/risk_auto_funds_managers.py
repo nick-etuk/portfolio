@@ -1,6 +1,5 @@
-from portfolio.utils.lib import named_tuple_factory
 import sqlite3 as sl
-from icecream import ic
+from portfolio.utils.lib import named_tuple_factory
 from portfolio.utils.config import db
 
 

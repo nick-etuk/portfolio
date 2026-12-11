@@ -1,7 +1,5 @@
 import os
-import inspect
-from portfolio.utils.init import init, log, info, warn, error
-import sys
+from portfolio.utils.init import init, info
 import sqlite3 as sl
 from portfolio.utils.config import db, output_dir, webdriver, cypress_data_dir
 
@@ -9,7 +7,7 @@ from portfolio.utils.lib import named_tuple_factory
 from portfolio.services.html.parse_queue_row import parse_queue_row
 
 
-def parse_html(run_mode: str, run_id: int = 0, reload_account: int = None):
+def parse_html(run_mode: str, run_id: int = 0, reload_account: str = ''):
     sql = """
         select q.queue_id, q.run_id, q.timestamp, q.account_id, ac.descr as account, q.filename 
         from html_parse_queue q, account ac
@@ -20,10 +18,8 @@ def parse_html(run_mode: str, run_id: int = 0, reload_account: int = None):
     args = ()
 
     if run_mode == "reload":
-        """
-        Reload with an argument: Parse the given run_id.
-        Reload with no argumnents: Parse the last run_id
-        """
+        # Reload with an argument: Parse the given run_id.
+        # Reload with no argumnents: Parse the last run_id
         sql = """
             select q.queue_id, q.run_id, q.timestamp, q.account_id, ac.descr as account, q.filename 
             from html_parse_queue q, account ac
@@ -41,9 +37,7 @@ def parse_html(run_mode: str, run_id: int = 0, reload_account: int = None):
             args = (reload_account,)
 
     if run_mode == "retry":
-        """
-        Retry: Try again to parse failed runs
-        """
+        # Retry: Try again to parse failed runs
         sql = """
             select q.queue_id, q.run_id, q.timestamp, q.account_id, ac.descr as account, q.filename 
             from html_parse_queue q, account ac
@@ -85,10 +79,10 @@ def parse_html(run_mode: str, run_id: int = 0, reload_account: int = None):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 1:
-        run_mode = "normal"
-    else:
-        run_mode = sys.argv[1]
+    # if len(sys.argv) == 1:
+    #     run_mode = "normal"
+    # else:
+    #     run_mode = sys.argv[1]
     init(422)
     # parse_html(run_mode)
-    parse_html("reload", 422, 8)
+    parse_html("reload", 473)

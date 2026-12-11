@@ -1,11 +1,10 @@
-import inspect
-from portfolio.calc.instrument_status.status_sql import base_select, insert_status_rows
-from icecream import ic
+from portfolio.calc.instrument_status.status_sql import insert_status_rows
+# from icecream import ic
 
 from portfolio.utils.lib import get_last_run_id
 
 
-def missing(run_mode: str, run_id: int):
+def missing_instrument(run_mode: str, run_id: int):
     """
     For each account,
     select all products that are open or pending close
@@ -48,5 +47,5 @@ def missing(run_mode: str, run_id: int):
     )
 
 if __name__ == "__main__":
-    run_id, _ = get_last_run_id()
-    missing("dry_run", run_id)
+    my_run_id, _ = get_last_run_id()
+    missing_instrument("dry_run", my_run_id)

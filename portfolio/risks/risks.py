@@ -1,6 +1,5 @@
-from icecream import ic
 from portfolio.risks.auto_funds_managers3 import auto_fund_managers3
-from portfolio.utils.init import init, log
+from portfolio.utils.init import init
 from portfolio.risks.ip_address_changed import ip_address_changed
 
 from portfolio.risks.product_too_high_risk import product_too_high_risk
@@ -81,6 +80,6 @@ if __name__ == "__main__":
     # solomon_total, personal_total, details = get_totals("total")
     # log(tabulate(details, headers="firstrow"))
     init()
-    print(check_risks())
+    # print(check_risks())
     # print(high_risk_products(0000))
     # print(medium_risk_products(0000))

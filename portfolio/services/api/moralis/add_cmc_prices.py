@@ -1,7 +1,6 @@
 # import inspect
 from portfolio.services.api.coin_market_cap import get_multiple_prices
-from portfolio.utils.init import info, warn
-from icecream import ic
+from portfolio.utils.init import warn
 
 
 def add_cmc_prices(symbols: dict):

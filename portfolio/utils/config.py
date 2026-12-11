@@ -2,8 +2,6 @@ import os
 import configparser
 from pathlib import Path
 import socket
-import sys
-from icecream import ic
 from portfolio.definitions import root_dir
 
 """
@@ -66,4 +64,6 @@ mysql_password = config["default"]["mysql_password"]
 mysql_host = config["default"]["mysql_host"]
 
 cypress_path = os.path.join(Path(root_dir).parent, "cypress")
-cypress_data_dir = os.path.join(cypress_path, "cypress", "e2e", "data")
+# cypress_path = os.path.join(Path(root_dir), "cypress")
+# cypress_data_dir = os.path.join(cypress_path, "cypress", "e2e", "data")
+cypress_data_dir = os.path.join(cypress_path, "e2e", "data")

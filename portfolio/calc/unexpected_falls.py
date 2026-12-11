@@ -1,12 +1,10 @@
-from portfolio.utils.init import log
-from bs4 import BeautifulSoup
-import re
+from pipeline1.lib.logging import log
+from portfolio.calc.changes.change_classes import Change
 from portfolio.utils.lib import named_tuple_factory
 import sqlite3 as sl
 from portfolio.utils.config import db
 from dateutil.parser import parse
-from icecream import ic
-from changes import get_last_run_id, change_str
+# from icecream import ic
 
 
 def previous_high(current):
@@ -28,7 +26,7 @@ def previous_high(current):
 
 
 def unexpected_falls():
-    run_id, timestamp = get_last_run_id()
+    # run_id, timestamp = get_last_run_id()
     sql = """
     select act.seq, act.account_id, ac.descr as account, p.product_id, p.descr as product, act.amount
     from actual_total act
@@ -54,9 +52,7 @@ def unexpected_falls():
         if change > 0:
             summary = "Unexpected fall"
             details = f"Unexpected fall of ${change} on #{current.seq} in {current.account} {current.product} to {current.amount}. Prevous high of {prev_high.amount} on #{prev_high.seq}"
-            log(summary, details, current.seq)
-
-    return
+            log.bold(f"{summary}: {details} (Seq: {current.seq})")
 
 
 def current_values(run_id):
@@ -77,25 +73,19 @@ def current_values(run_id):
         rows = c.execute(sql, (run_id,)).fetchall()
 
     for current in rows:
-        previous = previous_high(current)
-        # ic(current.run_id, previous.run_id)
-        old_value = previous.amount
-        change = current.amount - old_value
+        previous_row = previous_high(current)
         current_timestamp = parse(current.timestamp)
-        previous_timestamp = parse(previous.timestamp)
-        delta = current_timestamp - previous_timestamp
-        seconds = delta.total_seconds()
-        days = seconds/60/60/24
+        previous_timestamp = parse(previous_row.timestamp)
+        change = Change(
+            old_value=previous_row.amount,
+            new_value=current.amount,
+            from_date=previous_timestamp,
+            to_date=current_timestamp,
+        )
 
-        # ic(current_timestamp, previous_timestamp, days, seconds)
-        apr = change/old_value/365*days/100
-        change_str = ""
-        if change != 0:
-            log(
-                f"{current.account} {current.product} {change_str}")
-            change_str = "{:+.0f}".format(change)
-        if apr > 0.1:
-            change_str += " (" + "{:.1f}".format(apr) + "%)"
+        if change.change != 0:
+            log.bold(
+                f"{current.account} {current.product} {change.change_str}")
 
 
 if __name__ == "__main__":

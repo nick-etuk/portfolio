@@ -1,10 +1,13 @@
-from portfolio.calc.changes.change_str import change_str
+import sqlite3 as sl
+from typing import Optional
+from dateutil.parser import parse
+from portfolio.calc.changes.change_classes import Change
+# from portfolio.calc.changes.change_str import change_str
 # from portfolio.calc.debts_by_product import net_amount
 from portfolio.utils.dict_to_object import AttrDict
 from portfolio.utils.lib import named_tuple_factory
-import sqlite3 as sl
 from portfolio.utils.config import db
-from dateutil.parser import parse
+from pipeline1.lib.logging import log
 
 
 def get_prevous_by_timestamp(
@@ -15,7 +18,7 @@ def get_prevous_by_timestamp(
     product,
     current_amount,
     current_timestamp,
-):
+) -> Optional[AttrDict]:
     sql = """
     select run_id, seq, timestamp, amount
     from actual_total act
@@ -37,32 +40,37 @@ def get_prevous_by_timestamp(
         ).fetchone()
 
     if not row:
-        return
+        return None
 
-    change, _ = change_str(
-        amount=current_amount,
-        timestamp=current_timestamp,
-        previous_amount=row.amount,
-        previous_timestamp=row.timestamp,
+    # change, _ = change_str(
+    #     amount=current_amount,
+    #     timestamp=current_timestamp,
+    #     previous_amount=row.amount,
+    #     previous_timestamp=row.timestamp,
+    # )
+    change = Change(
+        old_value=row.amount,
+        new_value=current_amount,
+        from_date=row.timestamp,
+        to_date=current_timestamp,
+
     )
 
     if change:
         timestamp = parse(current_timestamp)
         formatted_timestamp = timestamp.strftime("%Y-%m-%d %H")
 
-        print(f"{formatted_timestamp} {account} {product} {current_amount} {change}")
+        log.debug(f"{formatted_timestamp} {account} {product} {current_amount} {change.change_str}")
 
-    """
-    get_prevous_by_timestamp(
-        current_seq=previous.seq,
-        account_id=account_id,
-        account=account,
-        product_id=product_id,
-        product=product,
-        current_amount=previous.amount,
-        current_timestamp=previous.timestamp,
-    )
-    """
+    # get_prevous_by_timestamp(
+    #     current_seq=previous.seq,
+    #     account_id=account_id,
+    #     account=account,
+    #     product_id=product_id,
+    #     product=product,
+    #     current_amount=previous.amount,
+    #     current_timestamp=previous.timestamp,
+    # )
     # amount = net_amount(row.amount, account_id, product_id)
     return AttrDict(
         {
@@ -70,6 +78,6 @@ def get_prevous_by_timestamp(
             "run_id": row.run_id,
             "timestamp": row.timestamp,
             "amount": row.amount,
-            "change": change,
+            "change": change.change_str,
         }
     )

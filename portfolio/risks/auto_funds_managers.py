@@ -1,8 +1,7 @@
-import inspect
+# import inspect
 from portfolio.utils.lib import named_tuple_factory
 import sqlite3 as sl
 from portfolio.utils.config import db
-from icecream import ic
 
 
 def get_product_details_by_manager(manager: str):
@@ -50,14 +49,14 @@ def get_product_details_by_manager(manager: str):
 
     return details, total
 
-
+# pylint: disable-next=unused-argument
 def auto_fund_managers(combined_total: float):
     """
     No more than 2 medium security lots in beefy, grizzly or any other automated fund manager.
     i.e max of 6500 * 2 managed by beefy.
     no more than 40% of total value in one automated fund manager.
     """
-    print(f"{__name__}.{inspect.stack()[0][3]}")
+    # print(f"{__name__}.{inspect.stack()[0][3]}")
 
     sql = """
     select p.manager, sum(act.amount) as amount

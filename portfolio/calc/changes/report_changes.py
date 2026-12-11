@@ -1,17 +1,13 @@
-import inspect
+# import inspect
+import sqlite3 as sl
 from dateutil.parser import parse
 from portfolio.calc.changes.change_classes import Change
-# from portfolio.calc.debts_by_product import net_amount
 from portfolio.calc.previous.previous_by_run_id import previous_by_run_id
-from portfolio.utils.lib import (
-    named_tuple_factory,
-    get_last_run_id,
-)
-import sqlite3 as sl
+from portfolio.utils.lib import named_tuple_factory
+
 from portfolio.utils.config import db
-from icecream import ic
-from portfolio.utils.init import info, init, log
-from portfolio.calc.changes.change_str import change_str
+# from icecream import ic
+from portfolio.utils.init import info, init
 
 
 account_col = ""
@@ -74,7 +70,7 @@ def get_product_changes(run_id, account_id, account):
         if change.change == 0:
             continue
 
-        info(f"Changes: {account} {row.product} {round(amount)} {round(change.change)} {change.timespan}")
+        info(f"Changes: {account} {row.product} {round(amount)} {round(change.change)} in {change.timespan}")
         # table.append([account, product.product, amount, change])
 
         # results.append(                {product.product: {"amount": amount, "change": change, "apr": apr}}            )
@@ -93,7 +89,7 @@ def get_product_changes(run_id, account_id, account):
 
 
 def get_account_changes(run_id):
-    print(f"{__name__}.{inspect.stack()[0][3]}")
+    # print(f"{__name__}.{inspect.stack()[0][3]}")
 
     account_sql = """
     select distinct act.run_id, act.account_id, ac.descr as account
@@ -119,14 +115,12 @@ def get_account_changes(run_id):
 
 
 def report_changes(run_id):
-    print(f"{__name__}.{inspect.stack()[0][3]}")
+    # print(f"{__name__}.{inspect.stack()[0][3]}")
     result = get_account_changes(run_id)
     return result
 
 
 if __name__ == "__main__":
     init()
-    run_id, _ = get_last_run_id()
-    result = report_changes(run_id)
-    ic(result)
-    # print(report_changes(run_id))
+    # run_id, _ = get_last_run_id()
+    # result = report_changes(run_id)

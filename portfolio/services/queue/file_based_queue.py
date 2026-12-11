@@ -1,17 +1,14 @@
 import json
 import os
-import sys
-import inspect
 import sqlite3 as sl
-from icecream import ic
+# from icecream import ic
 from portfolio.services.queue.queue_row import queue_row
-
-from portfolio.utils.init import log
+from pipeline1.lib.logging import log
 from portfolio.utils.lib import max_queue_id, named_tuple_factory
-from portfolio.utils.config import db, cypress_data_dir
+from portfolio.utils.config import db
 
 
-def queue_html_accounts(run_id: int, run_mode: str, reload_account: int = None):
+def queue_html_accounts(run_id: int, run_mode: str, queue_dir:str, reload_account: str = '') -> str:
     sql = """
         select ac.account_id, ac.descr as account, ac.address 
         from account ac
@@ -64,12 +61,9 @@ def queue_html_accounts(run_id: int, run_mode: str, reload_account: int = None):
 
     accounts_array = []
     
-    cypress_queue_dir = os.path.join(cypress_data_dir, "queue")
-    if not os.path.exists(cypress_queue_dir):
-        os.makedirs(cypress_queue_dir)
-    cypress_queue_file = os.path.join(
-        cypress_queue_dir, f"cypressQueue-{run_id}.json"
-    )
+    if not os.path.exists(queue_dir):
+        os.makedirs(queue_dir)
+    queue_file = os.path.join(queue_dir, f"queue-{run_id}.json")
     
     with sl.connect(db) as conn:
         conn.row_factory = named_tuple_factory
@@ -80,7 +74,7 @@ def queue_html_accounts(run_id: int, run_mode: str, reload_account: int = None):
         if run_mode != "normal":
             queue_id = row.queue_id
         else:
-            log(f"Queuing {row.account}")
+            log.info(f"Queuing {row.account}")
             sql = """
             insert into html_parse_queue (run_id, account_id, filename, last_total, new_total, status, timestamp)
             values (?,?,?,?,?,?,?)
@@ -94,6 +88,8 @@ def queue_html_accounts(run_id: int, run_mode: str, reload_account: int = None):
         url, filename, last_total, timestamp = queue_row(row)
         accounts_array.append(
             {
+                "accountId": row.account_id,
+                "account": row.account,
                 "queueId": queue_id,
                 "url": url,
                 "fileName": filename,
@@ -102,8 +98,8 @@ def queue_html_accounts(run_id: int, run_mode: str, reload_account: int = None):
             }
         )
 
-    # if run_mode == "normal":
-    with open(cypress_queue_file, "w") as f:
+    log.info(f"Writing queue file to {queue_file}")
+    with open(queue_file, "w") as f:
         f.write(json.dumps(accounts_array, indent=4))
 
     return "PARSING"

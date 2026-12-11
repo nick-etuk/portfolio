@@ -1,38 +1,39 @@
+from typing import Optional
+
 from portfolio.utils.config import config
 import time
 import random
-import logging
 from datetime import datetime
-from portfolio.utils.init import log
+from pipeline1.lib.logging import log
 import re
 
 
-def pause():
-    random.seed(datetime.now())
+def random_pause():
+    random.seed(datetime.now().timestamp())
     # log = logging.getLogger(__name__)
     # sleep for between 5 and ten seconds between each request
     pause_length = random.randint(10, 20)
-    # log(f"Sleeping for {pause_length} seconds")
-    # log(f"Sleeping for {pause_length} seconds")
-
-    time.sleep(pause_length)
-
+    log.info(f"Sleeping randomly for {pause_length} seconds")
+    for _ in range(pause_length):
+        time.sleep(1)
+        print(".", end="", flush=True)
+    print("")
 
 def long_pause():
     # log = logging.getLogger(__name__)
     # sleep for between 5 and ten minutes between each brand
-    if config.debug_local_files_only:
+    if config['debug_local_files_only']:
         return
     pause_length = random.randint(5 * 60, 10 * 60)
     mins = round(pause_length / 60, 1)
-    log(f"Waiting for {mins} minutes")
+    log.info(f"Waiting for {mins} minutes")
     time.sleep(pause_length)
 
 
-def first_number(str: str):
+def first_number(number_string: str) -> Optional[str]:
     result = None
     # numbers = re.findall(r"\d+", str)
-    numbers = re.findall(r"\d+\.?\d*", str)
+    numbers = re.findall(r"\d+\.?\d*", number_string)
     if numbers:
         result = numbers[0]
 
@@ -42,11 +43,14 @@ def first_number(str: str):
 def short_pause():
     # log = logging.getLogger(__name__)
     # sleep for between 5 and ten seconds between each request
-    if config.debug_local_files_only:
+    if config['debug_local_files_only']:
         return
     pause_length = 10
-    # log(f"Sleeping for {pause_length} seconds")
-    time.sleep(pause_length)
+    log.info(f"Sleeping for {pause_length} seconds")
+    for _ in range(pause_length):
+        time.sleep(1)
+        print(".", end="", flush=True)
+    print("")
 
 
 if __name__ == "__main__":

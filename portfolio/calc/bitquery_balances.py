@@ -1,23 +1,24 @@
-from datetime import datetime
-import inspect
 import json
 import os
 import sqlite3 as sl
-from icecream import ic
+from datetime import datetime
+# from icecream import ic
 from portfolio.utils.config import db, log_dir
+from portfolio.utils.enums import RunMode
 from portfolio.utils.lib import named_tuple_factory
 from portfolio.services.api.bitquery import get_wallet_balances
 from portfolio.services.api.coin_market_cap import get_multiple_prices
+from pipeline1.lib.logging import log
 
 
-def get_bitquery_balances(run_mode):
+def get_bitquery_balances(run_mode: RunMode) -> list[list[str]]:
     """
     Get cash balances from Bitquery API
     Is this really just cash balances, or is it all balances for each account?
     """
     # print(f"{__name__}.{inspect.stack()[0][3]}")
     result = []
-    if run_mode != "normal":
+    if run_mode != RunMode.NORMAL:
         return result
 
     output_dir = os.path.join(log_dir, "bitquery_balances")
@@ -66,9 +67,9 @@ def get_bitquery_balances(run_mode):
                         symbol = balance_object["currency"]["symbol"].upper()
                         if (
                             float(amount) != 0
-                            and not " " in symbol
-                            and not "." in symbol
-                            and not "-" in symbol
+                            and " " not in symbol
+                            and "." not in symbol
+                            and "-" not in symbol
                         ):
                             amounts[row.account][chain][symbol] = amount
                             if symbol not in symbols:
@@ -78,9 +79,9 @@ def get_bitquery_balances(run_mode):
         return []
     symbols_str = ",".join(symbols)
     prices = get_multiple_prices(symbols_str)
-    # ic(symbols_str)
-    # ic(prices)
-    # ic(amounts)
+    if not prices:
+        return []
+    
     for account in amounts:
         for chain in amounts[account]:
             for symbol in amounts[account][chain]:
@@ -93,12 +94,8 @@ def get_bitquery_balances(run_mode):
                 value = prices[symbol] * amount
 
                 if value > 10:
-                    print(f"{account} {chain} {symbol} {round(value)}")
+                    log.debug(f"{account} {chain} {symbol} {round(value)}")
                     result.append([account, chain, symbol, value])
 
-    print("bitquery balances:", result)
+    log.bold(f"bitquery balances: {result}")
     return result
-
-
-if __name__ == "__main__":
-    get_bitquery_balances()

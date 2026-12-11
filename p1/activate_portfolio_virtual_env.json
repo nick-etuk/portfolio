@@ -1,0 +1,4 @@
+{
+  "isActive": false,
+  "dependencies": ["create_portfolio_virtual_env"]
+}
